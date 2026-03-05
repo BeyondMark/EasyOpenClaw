@@ -2,14 +2,45 @@ appId: com.easyclaw.app
 productName: EasyOpenClaw
 directories:
   output: release
-mac:
-  target: dmg
-win:
-  target: nsis
-linux:
-  target: AppImage
+  buildResources: resources
+
+files:
+  - dist/**/*
+  - resources/**/*
+  - "!node_modules/.cache"
+
 extraResources:
-  - from: dist/daemon/
-    to: daemon/
   - from: resources/skills/
     to: skills/
+    filter:
+      - "**/*"
+
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - dmg
+    - zip
+  icon: resources/icons/icon.icns
+  hardenedRuntime: true
+  entitlements: resources/entitlements.mac.plist
+  entitlementsInherit: resources/entitlements.mac.plist
+
+win:
+  target:
+    - nsis
+  icon: resources/icons/icon.ico
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+
+linux:
+  target:
+    - AppImage
+  category: Development
+  icon: resources/icons/
+
+# Daemon runs via ELECTRON_RUN_AS_NODE
+extraMetadata:
+  main: dist/main/app.js

@@ -1,6 +1,7 @@
 import node_path from 'node:path'
 import node_os from 'node:os'
 import type { AiRepairLimits, FailureCategory, HealthCheckConfig, RestartPolicy } from './types.js'
+export { RESTART_REQUIRED_FIELDS, HOT_RELOAD_FIELDS } from './reload-fields.js'
 
 // Default Gateway port
 export const DEFAULT_GATEWAY_PORT = 18789
@@ -15,22 +16,6 @@ export const INSTALL_PROGRESS_PATH = node_path.join(DATA_DIR, 'install-progress.
 
 // Instance paths (relative to DATA_DIR/instances/<name>/)
 export const DEFAULT_INSTANCE = 'default'
-
-// Config fields that require Gateway restart
-export const RESTART_REQUIRED_FIELDS = [
-  'gateway.port',
-  'gateway.bind',
-  'gateway.auth.mode',
-  'gateway.tailscale.*',
-]
-
-// Config fields that can be hot-reloaded
-export const HOT_RELOAD_FIELDS = [
-  'gateway.auth.rateLimit.*',
-  'gateway.controlUi.*',
-  'skills.entries.*',
-  'agents.defaults.*',
-]
 
 // AI repair safety limits
 export const AI_REPAIR_LIMITS: AiRepairLimits = {
