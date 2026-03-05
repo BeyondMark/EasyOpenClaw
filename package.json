@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "OpenClaw management platform with daemon supervision and visual configuration",
   "type": "module",
-  "main": "dist/main/app.js",
+  "main": "dist-electron/main.mjs",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -12,7 +12,11 @@
     "lint": "eslint src/",
     "format": "prettier --write src/"
   },
-  "keywords": ["openclaw", "electron", "management"],
+  "keywords": [
+    "openclaw",
+    "electron",
+    "management"
+  ],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.26.2",
@@ -36,6 +40,8 @@
     "prettier": "^3.8.1",
     "typescript": "^5.9.3",
     "vite": "^7.3.1",
+    "vite-plugin-electron": "^0.29.0",
+    "vite-plugin-electron-renderer": "^0.14.6",
     "vitest": "^4.0.18"
   }
 }

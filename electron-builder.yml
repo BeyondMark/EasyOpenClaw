@@ -1,0 +1,15 @@
+appId: com.easyclaw.app
+productName: EasyOpenClaw
+directories:
+  output: release
+mac:
+  target: dmg
+win:
+  target: nsis
+linux:
+  target: AppImage
+extraResources:
+  - from: dist/daemon/
+    to: daemon/
+  - from: resources/skills/
+    to: skills/
