@@ -3,6 +3,7 @@ import type { LlmProviderConfig } from '../../shared/types.js'
 import { useConfig } from '../hooks/useConfig.js'
 import LlmProviderForm from '../components/LlmProviderForm.js'
 import ModelAssignment from '../components/ModelAssignment.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 interface LlmConfigData {
   _version: number
@@ -14,6 +15,7 @@ interface LlmConfigData {
 }
 
 export default function ConfigLlm(): React.ReactElement {
+  const { t } = useUiPreferences()
   const { data, loading, error, update } = useConfig('llm')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showAddForm, setShowAddForm] = useState(false)
@@ -92,15 +94,17 @@ export default function ConfigLlm(): React.ReactElement {
 
   if (loading) {
     return (
-      <div style={{ color: '#aaa', padding: '40px', textAlign: 'center' }}>
-        Loading configuration...
+      <div style={{ color: 'var(--color-text-secondary)', padding: '40px', textAlign: 'center' }}>
+        {t('common.loadingConfiguration')}
       </div>
     )
   }
 
   if (error) {
     return (
-      <div style={{ color: '#F44336', padding: '40px', textAlign: 'center' }}>Error: {error}</div>
+      <div style={{ color: 'var(--color-danger)', padding: '40px', textAlign: 'center' }}>
+        {t('common.errorPrefix')}: {error}
+      </div>
     )
   }
 
@@ -108,11 +112,11 @@ export default function ConfigLlm(): React.ReactElement {
     <div style={{ maxWidth: '720px' }}>
       {/* Page Header */}
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ color: '#fff', margin: '0 0 4px', fontSize: '24px', fontWeight: 600 }}>
-          AI Models
+        <h1 style={{ color: 'var(--color-text-primary)', margin: '0 0 4px', fontSize: '24px', fontWeight: 600 }}>
+          {t('config.llm.title')}
         </h1>
-        <p style={{ color: '#aaa', margin: 0, fontSize: '14px' }}>
-          Configure LLM providers for OpenClaw
+        <p style={{ color: 'var(--color-text-secondary)', margin: 0, fontSize: '14px' }}>
+          {t('config.llm.description')}
         </p>
       </div>
 
@@ -130,9 +134,9 @@ export default function ConfigLlm(): React.ReactElement {
             <div
               key={provider.id}
               style={{
-                backgroundColor: '#1a1a2e',
+                backgroundColor: 'var(--color-bg-elevated)',
                 borderRadius: '8px',
-                border: '1px solid #2a2a4a',
+                border: '1px solid var(--color-border-subtle)',
                 padding: '16px 20px',
                 marginBottom: '12px',
                 display: 'flex',
@@ -143,7 +147,7 @@ export default function ConfigLlm(): React.ReactElement {
               {/* Priority Number */}
               <div
                 style={{
-                  color: '#aaa',
+                  color: 'var(--color-text-secondary)',
                   fontSize: '14px',
                   fontWeight: 600,
                   minWidth: '24px',
@@ -162,7 +166,10 @@ export default function ConfigLlm(): React.ReactElement {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: provider.priority <= 1 ? '#333' : '#aaa',
+                    color:
+                      provider.priority <= 1
+                        ? 'var(--color-text-disabled)'
+                        : 'var(--color-text-secondary)',
                     cursor: provider.priority <= 1 ? 'default' : 'pointer',
                     padding: '0',
                     fontSize: '12px',
@@ -178,7 +185,10 @@ export default function ConfigLlm(): React.ReactElement {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: provider.priority >= sortedProviders.length ? '#333' : '#aaa',
+                    color:
+                      provider.priority >= sortedProviders.length
+                        ? 'var(--color-text-disabled)'
+                        : 'var(--color-text-secondary)',
                     cursor: provider.priority >= sortedProviders.length ? 'default' : 'pointer',
                     padding: '0',
                     fontSize: '12px',
@@ -195,7 +205,8 @@ export default function ConfigLlm(): React.ReactElement {
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  backgroundColor: provider.enabled ? '#4CAF50' : '#888',
+                  backgroundColor:
+                    provider.enabled ? 'var(--color-success)' : 'var(--color-text-muted)',
                   flexShrink: 0,
                 }}
               />
@@ -204,7 +215,7 @@ export default function ConfigLlm(): React.ReactElement {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div
                   style={{
-                    color: '#fff',
+                    color: 'var(--color-text-primary)',
                     fontSize: '14px',
                     fontWeight: 600,
                     marginBottom: '4px',
@@ -228,16 +239,18 @@ export default function ConfigLlm(): React.ReactElement {
                         provider.protocol === 'anthropic'
                           ? 'rgba(74, 144, 217, 0.15)'
                           : 'rgba(76, 175, 80, 0.15)',
-                      color: provider.protocol === 'anthropic' ? '#4A90D9' : '#4CAF50',
+                      color: provider.protocol === 'anthropic' ? 'var(--color-accent)' : 'var(--color-success)',
                       fontSize: '11px',
                       fontWeight: 500,
                     }}
                   >
-                    {provider.protocol === 'anthropic' ? 'Anthropic' : 'OpenAI'}
+                    {provider.protocol === 'anthropic'
+                      ? t('config.llm.protocolAnthropic')
+                      : t('config.llm.protocolOpenai')}
                   </span>
                   <span
                     style={{
-                      color: '#aaa',
+                      color: 'var(--color-text-secondary)',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -256,14 +269,14 @@ export default function ConfigLlm(): React.ReactElement {
                   style={{
                     padding: '6px 12px',
                     borderRadius: '6px',
-                    border: '1px solid #2a2a4a',
+                    border: '1px solid var(--color-border-subtle)',
                     backgroundColor: 'transparent',
-                    color: '#aaa',
+                    color: 'var(--color-text-secondary)',
                     cursor: 'pointer',
                     fontSize: '13px',
                   }}
                 >
-                  Edit
+                  {t('common.edit')}
                 </button>
                 <button
                   type="button"
@@ -271,14 +284,14 @@ export default function ConfigLlm(): React.ReactElement {
                   style={{
                     padding: '6px 12px',
                     borderRadius: '6px',
-                    border: '1px solid #2a2a4a',
+                    border: '1px solid var(--color-border-subtle)',
                     backgroundColor: 'transparent',
-                    color: '#F44336',
+                    color: 'var(--color-danger)',
                     cursor: 'pointer',
                     fontSize: '13px',
                   }}
                 >
-                  Delete
+                  {t('common.delete')}
                 </button>
               </div>
             </div>
@@ -289,17 +302,17 @@ export default function ConfigLlm(): React.ReactElement {
         {sortedProviders.length === 0 && !showAddForm && (
           <div
             style={{
-              backgroundColor: '#1a1a2e',
+              backgroundColor: 'var(--color-bg-elevated)',
               borderRadius: '8px',
-              border: '1px solid #2a2a4a',
+              border: '1px solid var(--color-border-subtle)',
               padding: '40px',
               textAlign: 'center',
-              color: '#aaa',
+              color: 'var(--color-text-secondary)',
               fontSize: '14px',
               marginBottom: '12px',
             }}
           >
-            No LLM providers configured. Add one to get started.
+            {t('config.llm.emptyProviders')}
           </div>
         )}
 
@@ -317,13 +330,13 @@ export default function ConfigLlm(): React.ReactElement {
               padding: '8px 16px',
               borderRadius: '6px',
               border: 'none',
-              backgroundColor: '#4A90D9',
-              color: '#fff',
+              backgroundColor: 'var(--color-accent)',
+              color: 'var(--color-text-primary)',
               cursor: 'pointer',
               fontSize: '14px',
             }}
           >
-            Add Provider
+            {t('config.llm.addProvider')}
           </button>
         )}
       </div>

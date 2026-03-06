@@ -112,7 +112,7 @@ export default function Setup(): React.ReactElement {
     <div
       style={{
         minHeight: '100%',
-        backgroundColor: '#0f0f23',
+        backgroundColor: 'var(--color-bg-canvas)',
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -131,11 +131,11 @@ export default function Setup(): React.ReactElement {
           const isActive = i === currentStep
           const isCompleted = i < currentStep
           const circleColor = isActive
-            ? '#4A90D9'
+            ? 'var(--color-accent)'
             : isCompleted
-              ? '#4CAF50'
-              : '#2a2a4a'
-          const textColor = isActive ? '#fff' : isCompleted ? '#4CAF50' : '#888'
+              ? 'var(--color-success)'
+              : 'var(--color-border-subtle)'
+          const textColor = isActive ? '#fff' : isCompleted ? 'var(--color-success)' : '#888'
 
           return (
             <div key={step.label} style={{ display: 'flex', alignItems: 'center' }}>
@@ -160,7 +160,7 @@ export default function Setup(): React.ReactElement {
                     justifyContent: 'center',
                     fontSize: '14px',
                     fontWeight: 600,
-                    border: isActive ? '2px solid #4A90D9' : '2px solid transparent',
+                    border: isActive ? '2px solid var(--color-accent)' : '2px solid transparent',
                   }}
                 >
                   {isCompleted ? '\u2713' : i + 1}
@@ -182,7 +182,7 @@ export default function Setup(): React.ReactElement {
                   style={{
                     width: '48px',
                     height: '2px',
-                    backgroundColor: i < currentStep ? '#4CAF50' : '#2a2a4a',
+                    backgroundColor: i < currentStep ? 'var(--color-success)' : 'var(--color-border-subtle)',
                     marginBottom: '22px',
                   }}
                 />
@@ -224,7 +224,7 @@ export default function Setup(): React.ReactElement {
             disabled={isFirstStep}
             style={{
               padding: '10px 20px',
-              backgroundColor: isFirstStep ? '#1a1a2e' : '#2a2a4a',
+              backgroundColor: isFirstStep ? 'var(--color-bg-elevated)' : 'var(--color-border-subtle)',
               color: isFirstStep ? '#888' : '#e0e0e0',
               border: 'none',
               borderRadius: '6px',
@@ -241,8 +241,8 @@ export default function Setup(): React.ReactElement {
             disabled={!canNext}
             style={{
               padding: '10px 20px',
-              backgroundColor: canNext ? '#4A90D9' : '#2a2a4a',
-              color: '#fff',
+              backgroundColor: canNext ? 'var(--color-accent)' : 'var(--color-border-subtle)',
+              color: 'var(--color-text-primary)',
               border: 'none',
               borderRadius: '6px',
               cursor: canNext ? 'pointer' : 'not-allowed',

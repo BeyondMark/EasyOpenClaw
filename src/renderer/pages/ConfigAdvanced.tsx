@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useConfig } from '../hooks/useConfig.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 interface ValidationResult {
   valid: boolean
@@ -25,9 +26,10 @@ interface EditorProps {
   initialContent: string
   version: number
   onSaved: () => void
+  t: (key: string, fallback?: string) => string
 }
 
-function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.ReactElement {
+function ConfigEditor({ initialContent, version, onSaved, t }: EditorProps): React.ReactElement {
   const [content, setContent] = useState(initialContent)
   const [originalContent] = useState(initialContent)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
@@ -84,8 +86,11 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
         <button
           type="button"
           style={{
-            backgroundColor: validation.valid && hasChanges ? '#4A90D9' : '#2a2a4a',
-            color: validation.valid && hasChanges ? '#fff' : '#666',
+            backgroundColor: validation.valid && hasChanges ? 'var(--color-accent)' : 'var(--color-border-subtle)',
+            color:
+              validation.valid && hasChanges
+                ? 'var(--color-text-on-accent)'
+                : 'var(--color-text-disabled)',
             border: 'none',
             padding: '6px 16px',
             borderRadius: '4px',
@@ -95,15 +100,19 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
           onClick={handleSave}
           disabled={!validation.valid || !hasChanges || saveStatus === 'saving'}
         >
-          {saveStatus === 'saving' ? 'Saving...' : saveStatus === 'saved' ? 'Saved' : 'Save'}
+          {saveStatus === 'saving'
+            ? t('common.saving')
+            : saveStatus === 'saved'
+              ? t('common.saved')
+              : t('common.save')}
         </button>
 
         <button
           type="button"
           style={{
-            backgroundColor: '#1a1a2e',
-            color: validation.valid ? '#e0e0e0' : '#666',
-            border: '1px solid #2a2a4a',
+            backgroundColor: 'var(--color-bg-elevated)',
+            color: validation.valid ? 'var(--color-text-primary)' : 'var(--color-text-disabled)',
+            border: '1px solid var(--color-border-subtle)',
             padding: '6px 16px',
             borderRadius: '4px',
             fontSize: '13px',
@@ -112,16 +121,16 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
           onClick={handleFormat}
           disabled={!validation.valid}
         >
-          Format
+          {t('common.format')}
         </button>
 
         <div style={{ position: 'relative', display: 'inline-block' }}>
           <button
             type="button"
             style={{
-              backgroundColor: '#1a1a2e',
-              color: '#666',
-              border: '1px solid #2a2a4a',
+              backgroundColor: 'var(--color-bg-elevated)',
+              color: 'var(--color-text-disabled)',
+              border: '1px solid var(--color-border-subtle)',
               padding: '6px 16px',
               borderRadius: '4px',
               fontSize: '13px',
@@ -129,16 +138,16 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
             }}
             disabled
           >
-            Restore from Backup
+            {t('config.advanced.restoreFromBackup')}
           </button>
         </div>
 
         <button
           type="button"
           style={{
-            backgroundColor: '#1a1a2e',
-            color: hasChanges ? '#e0e0e0' : '#666',
-            border: '1px solid #2a2a4a',
+            backgroundColor: 'var(--color-bg-elevated)',
+            color: hasChanges ? 'var(--color-text-primary)' : 'var(--color-text-disabled)',
+            border: '1px solid var(--color-border-subtle)',
             padding: '6px 16px',
             borderRadius: '4px',
             fontSize: '13px',
@@ -147,15 +156,17 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
           onClick={handleReset}
           disabled={!hasChanges}
         >
-          Reset Changes
+          {t('common.resetChanges')}
         </button>
 
         {/* Validation status */}
         <div style={{ marginLeft: 'auto' }}>
           {validation.valid ? (
-            <span style={{ color: '#4CAF50', fontSize: '13px' }}>Valid JSON</span>
+            <span style={{ color: 'var(--color-success)', fontSize: '13px' }}>
+              {t('config.advanced.validJson')}
+            </span>
           ) : (
-            <span style={{ color: '#F44336', fontSize: '13px' }}>{validation.error}</span>
+            <span style={{ color: 'var(--color-danger)', fontSize: '13px' }}>{validation.error}</span>
           )}
         </div>
       </div>
@@ -164,7 +175,7 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
       <div
         style={{
           display: 'flex',
-          border: `2px solid ${validation.valid ? '#2a2a4a' : '#F44336'}`,
+          border: `2px solid ${validation.valid ? 'var(--color-border-subtle)' : 'var(--color-danger)'}`,
           borderRadius: '8px',
           overflow: 'hidden',
           transition: 'border-color 0.2s',
@@ -173,15 +184,15 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
         {/* Line numbers */}
         <div
           style={{
-            backgroundColor: '#0a0a1a',
+            backgroundColor: 'var(--color-bg-muted)',
             padding: '12px 8px 12px 12px',
             textAlign: 'right',
             userSelect: 'none',
             fontFamily: 'Consolas, Monaco, monospace',
             fontSize: '13px',
             lineHeight: '1.5',
-            color: '#555',
-            borderRight: '1px solid #1a1a2e',
+            color: 'var(--color-text-muted)',
+            borderRight: '1px solid var(--color-bg-elevated)',
             minWidth: '40px',
             whiteSpace: 'pre',
           }}
@@ -193,8 +204,8 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
         {/* Textarea */}
         <textarea
           style={{
-            backgroundColor: '#0a0a1a',
-            color: '#e0e0e0',
+            backgroundColor: 'var(--color-bg-muted)',
+            color: 'var(--color-text-primary)',
             fontFamily: 'Consolas, Monaco, monospace',
             fontSize: '13px',
             lineHeight: '1.5',
@@ -223,7 +234,7 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
       {saveStatus === 'error' && (
         <div
           style={{
-            color: '#F44336',
+            color: 'var(--color-danger)',
             fontSize: '13px',
             marginTop: '8px',
             padding: '8px',
@@ -231,7 +242,7 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
             borderRadius: '4px',
           }}
         >
-          Failed to save configuration. Please try again.
+          {t('config.advanced.saveFailed')}
         </div>
       )}
     </>
@@ -239,12 +250,13 @@ function ConfigEditor({ initialContent, version, onSaved }: EditorProps): React.
 }
 
 export default function ConfigAdvanced(): React.ReactElement {
+  const { t } = useUiPreferences()
   const { data, version, loading, refetch } = useConfig()
 
   if (loading) {
     return (
-      <div style={{ padding: '32px', color: '#aaa' }}>
-        <p>Loading configuration...</p>
+      <div style={{ padding: '32px', color: 'var(--color-text-secondary)' }}>
+        <p>{t('common.loadingConfiguration')}</p>
       </div>
     )
   }
@@ -254,21 +266,21 @@ export default function ConfigAdvanced(): React.ReactElement {
   return (
     <div style={{ padding: '32px', maxWidth: '1100px' }}>
       {/* Page header */}
-      <h1 style={{ color: '#fff', fontSize: '24px', margin: '0 0 4px' }}>
-        Advanced Configuration
+      <h1 style={{ color: 'var(--color-text-primary)', fontSize: '24px', margin: '0 0 4px' }}>
+        {t('config.advanced.title')}
       </h1>
-      <p style={{ color: '#aaa', fontSize: '14px', margin: '0 0 24px' }}>
-        Edit the full configuration file directly.
+      <p style={{ color: 'var(--color-text-secondary)', fontSize: '14px', margin: '0 0 24px' }}>
+        {t('config.advanced.description')}
       </p>
 
       {/* Warning banner */}
       <div
         style={{
           backgroundColor: 'rgba(255,193,7,0.1)',
-          border: '1px solid #FFC107',
+          border: '1px solid var(--color-warning)',
           borderRadius: '8px',
           padding: '12px',
-          color: '#FFC107',
+          color: 'var(--color-warning)',
           fontSize: '13px',
           marginBottom: '20px',
           display: 'flex',
@@ -278,7 +290,7 @@ export default function ConfigAdvanced(): React.ReactElement {
       >
         <span style={{ fontSize: '16px' }}>{'\u26A0\uFE0F'}</span>
         <span>
-          Direct edits may cause issues. Use the form-based pages for common settings.
+          {t('config.advanced.warning')}
         </span>
       </div>
 
@@ -287,6 +299,7 @@ export default function ConfigAdvanced(): React.ReactElement {
         initialContent={formatted}
         version={version}
         onSaved={refetch}
+        t={t}
       />
     </div>
   )

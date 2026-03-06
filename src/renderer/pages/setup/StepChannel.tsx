@@ -78,10 +78,10 @@ export default function StepChannel({ onReady }: StepChannelProps): React.ReactE
 
   return (
     <div>
-      <h2 style={{ color: '#fff', margin: '0 0 8px', fontSize: '20px' }}>
+      <h2 style={{ color: 'var(--color-text-primary)', margin: '0 0 8px', fontSize: '20px' }}>
         Connect Messaging Platform
       </h2>
-      <p style={{ color: '#aaa', margin: '0 0 24px', fontSize: '14px' }}>
+      <p style={{ color: 'var(--color-text-secondary)', margin: '0 0 24px', fontSize: '14px' }}>
         Choose a platform to connect OpenClaw with your messaging service
       </p>
 
@@ -100,8 +100,8 @@ export default function StepChannel({ onReady }: StepChannelProps): React.ReactE
             <div
               key={platform.id}
               style={{
-                backgroundColor: '#1a1a2e',
-                border: isExpanded ? '2px solid #4A90D9' : '1px solid #2a2a4a',
+                backgroundColor: 'var(--color-bg-elevated)',
+                border: isExpanded ? '2px solid var(--color-accent)' : '1px solid var(--color-border-subtle)',
                 borderRadius: '8px',
                 overflow: 'hidden',
               }}
@@ -125,14 +125,14 @@ export default function StepChannel({ onReady }: StepChannelProps): React.ReactE
                 <div>
                   <div
                     style={{
-                      color: isExpanded ? '#4A90D9' : '#fff',
+                      color: isExpanded ? 'var(--color-accent)' : '#fff',
                       fontSize: '15px',
                       fontWeight: 600,
                     }}
                   >
                     {platform.name}
                   </div>
-                  <div style={{ color: '#aaa', fontSize: '12px', marginTop: '2px' }}>
+                  <div style={{ color: 'var(--color-text-secondary)', fontSize: '12px', marginTop: '2px' }}>
                     {platform.description}
                   </div>
                 </div>
@@ -143,13 +143,13 @@ export default function StepChannel({ onReady }: StepChannelProps): React.ReactE
                 <div
                   style={{
                     padding: '0 20px 20px',
-                    borderTop: '1px solid #2a2a4a',
+                    borderTop: '1px solid var(--color-border-subtle)',
                   }}
                 >
                   <label
                     style={{
                       display: 'block',
-                      color: '#e0e0e0',
+                      color: 'var(--color-text-primary)',
                       fontSize: '13px',
                       margin: '16px 0 6px',
                     }}
@@ -164,10 +164,10 @@ export default function StepChannel({ onReady }: StepChannelProps): React.ReactE
                     style={{
                       width: '100%',
                       padding: '8px 12px',
-                      backgroundColor: '#0f0f23',
-                      border: '1px solid #2a2a4a',
+                      backgroundColor: 'var(--color-bg-canvas)',
+                      border: '1px solid var(--color-border-subtle)',
                       borderRadius: '4px',
-                      color: '#e0e0e0',
+                      color: 'var(--color-text-primary)',
                       fontSize: '14px',
                       boxSizing: 'border-box',
                     }}
@@ -178,8 +178,8 @@ export default function StepChannel({ onReady }: StepChannelProps): React.ReactE
                     style={{
                       marginTop: '12px',
                       padding: '8px 16px',
-                      backgroundColor: tokens[platform.id]?.trim() ? '#4A90D9' : '#2a2a4a',
-                      color: '#fff',
+                      backgroundColor: tokens[platform.id]?.trim() ? 'var(--color-accent)' : 'var(--color-border-subtle)',
+                      color: 'var(--color-text-primary)',
                       border: 'none',
                       borderRadius: '6px',
                       cursor: tokens[platform.id]?.trim() ? 'pointer' : 'not-allowed',
@@ -189,7 +189,7 @@ export default function StepChannel({ onReady }: StepChannelProps): React.ReactE
                   >
                     Save
                   </button>
-                  <p style={{ color: '#888', fontSize: '11px', margin: '8px 0 0' }}>
+                  <p style={{ color: 'var(--color-text-muted)', fontSize: '11px', margin: '8px 0 0' }}>
                     Note: Connection will be tested when the gateway starts
                   </p>
                 </div>
@@ -205,8 +205,8 @@ export default function StepChannel({ onReady }: StepChannelProps): React.ReactE
           onClick={handleSkip}
           style={{
             padding: '10px 20px',
-            backgroundColor: '#2a2a4a',
-            color: '#e0e0e0',
+            backgroundColor: 'var(--color-border-subtle)',
+            color: 'var(--color-text-primary)',
             border: 'none',
             borderRadius: '6px',
             cursor: 'pointer',
@@ -215,7 +215,7 @@ export default function StepChannel({ onReady }: StepChannelProps): React.ReactE
         >
           Skip for now
         </button>
-        <p style={{ color: '#888', fontSize: '12px', marginTop: '8px' }}>
+        <p style={{ color: 'var(--color-text-muted)', fontSize: '12px', marginTop: '8px' }}>
           You can configure channels later from the sidebar
         </p>
       </div>

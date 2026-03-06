@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import type { LlmProviderConfig } from '../../shared/types.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 interface LlmProviderFormProps {
   provider?: LlmProviderConfig
@@ -23,6 +24,7 @@ export default function LlmProviderForm({
   onSave,
   onCancel,
 }: LlmProviderFormProps): React.ReactElement {
+  const { t } = useUiPreferences()
   const [name, setName] = useState(provider?.name ?? '')
   const [protocol, setProtocol] = useState<'anthropic' | 'openai'>(provider?.protocol ?? 'anthropic')
   const [baseUrl, setBaseUrl] = useState(provider?.baseUrl ?? DEFAULT_ENDPOINTS.anthropic)
@@ -55,12 +57,12 @@ export default function LlmProviderForm({
       if (res?.ok) {
         setTestState({ status: 'success', latencyMs })
       } else {
-        setTestState({ status: 'error', message: res?.error ?? 'Connection failed' })
+        setTestState({ status: 'error', message: res?.error ?? t('config.llm.connectionFailed') })
       }
     } catch (e) {
       setTestState({ status: 'error', message: String(e) })
     }
-  }, [protocol, baseUrl, apiKeyRef])
+  }, [protocol, baseUrl, apiKeyRef, t])
 
   const handleSave = useCallback(() => {
     onSave({
@@ -78,11 +80,11 @@ export default function LlmProviderForm({
     flex: 1,
     padding: '12px 16px',
     borderRadius: '6px',
-    border: selected ? '2px solid #4A90D9' : '1px solid #2a2a4a',
-    backgroundColor: selected ? 'rgba(74, 144, 217, 0.1)' : '#0f0f23',
+    border: selected ? '2px solid var(--color-accent)' : '1px solid var(--color-border-subtle)',
+    backgroundColor: selected ? 'rgba(74, 144, 217, 0.1)' : 'var(--color-bg-canvas)',
     cursor: 'pointer',
     textAlign: 'center',
-    color: selected ? '#fff' : '#aaa',
+    color: selected ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
     fontWeight: selected ? 600 : 400,
     fontSize: '14px',
   })
@@ -90,27 +92,27 @@ export default function LlmProviderForm({
   return (
     <div
       style={{
-        backgroundColor: '#1a1a2e',
+        backgroundColor: 'var(--color-bg-elevated)',
         borderRadius: '8px',
-        border: '1px solid #2a2a4a',
+        border: '1px solid var(--color-border-subtle)',
         padding: '20px',
         marginBottom: '16px',
       }}
     >
       {/* Provider Name */}
       <div style={{ marginBottom: '16px' }}>
-        <label style={{ color: '#aaa', fontSize: '12px', marginBottom: '4px', display: 'block' }}>
-          Provider Name
+        <label style={{ color: 'var(--color-text-secondary)', fontSize: '12px', marginBottom: '4px', display: 'block' }}>
+          {t('config.llm.providerName')}
         </label>
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Anthropic, Local Ollama"
+          placeholder={t('config.llm.providerNamePlaceholder')}
           style={{
-            backgroundColor: '#0f0f23',
-            border: '1px solid #2a2a4a',
-            color: '#e0e0e0',
+            backgroundColor: 'var(--color-bg-canvas)',
+            border: '1px solid var(--color-border-subtle)',
+            color: 'var(--color-text-primary)',
             padding: '8px 12px',
             borderRadius: '4px',
             width: '100%',
@@ -122,29 +124,29 @@ export default function LlmProviderForm({
 
       {/* Protocol Selector */}
       <div style={{ marginBottom: '16px' }}>
-        <label style={{ color: '#aaa', fontSize: '12px', marginBottom: '4px', display: 'block' }}>
-          Protocol
+        <label style={{ color: 'var(--color-text-secondary)', fontSize: '12px', marginBottom: '4px', display: 'block' }}>
+          {t('common.protocol')}
         </label>
         <div style={{ display: 'flex', gap: '12px' }}>
           <div
             style={protocolCardStyle(protocol === 'anthropic')}
             onClick={() => handleProtocolChange('anthropic')}
           >
-            Anthropic Compatible
+            {t('config.llm.protocolAnthropic')}
           </div>
           <div
             style={protocolCardStyle(protocol === 'openai')}
             onClick={() => handleProtocolChange('openai')}
           >
-            OpenAI Compatible
+            {t('config.llm.protocolOpenai')}
           </div>
         </div>
       </div>
 
       {/* Endpoint URL */}
       <div style={{ marginBottom: '16px' }}>
-        <label style={{ color: '#aaa', fontSize: '12px', marginBottom: '4px', display: 'block' }}>
-          Endpoint URL
+        <label style={{ color: 'var(--color-text-secondary)', fontSize: '12px', marginBottom: '4px', display: 'block' }}>
+          {t('common.endpointUrl')}
         </label>
         <input
           type="text"
@@ -152,9 +154,9 @@ export default function LlmProviderForm({
           onChange={(e) => setBaseUrl(e.target.value)}
           placeholder={DEFAULT_ENDPOINTS[protocol]}
           style={{
-            backgroundColor: '#0f0f23',
-            border: '1px solid #2a2a4a',
-            color: '#e0e0e0',
+            backgroundColor: 'var(--color-bg-canvas)',
+            border: '1px solid var(--color-border-subtle)',
+            color: 'var(--color-text-primary)',
             padding: '8px 12px',
             borderRadius: '4px',
             width: '100%',
@@ -166,19 +168,19 @@ export default function LlmProviderForm({
 
       {/* API Key */}
       <div style={{ marginBottom: '16px' }}>
-        <label style={{ color: '#aaa', fontSize: '12px', marginBottom: '4px', display: 'block' }}>
-          API Key
+        <label style={{ color: 'var(--color-text-secondary)', fontSize: '12px', marginBottom: '4px', display: 'block' }}>
+          {t('common.apiKey')}
         </label>
         <div style={{ display: 'flex', gap: '8px' }}>
           <input
             type={showKey ? 'text' : 'password'}
             value={apiKeyRef}
             onChange={(e) => setApiKeyRef(e.target.value)}
-            placeholder="sk-..."
+            placeholder={t('config.llm.apiKeyPlaceholder')}
             style={{
-              backgroundColor: '#0f0f23',
-              border: '1px solid #2a2a4a',
-              color: '#e0e0e0',
+              backgroundColor: 'var(--color-bg-canvas)',
+              border: '1px solid var(--color-border-subtle)',
+              color: 'var(--color-text-primary)',
               padding: '8px 12px',
               borderRadius: '4px',
               flex: 1,
@@ -192,29 +194,29 @@ export default function LlmProviderForm({
             style={{
               padding: '8px 12px',
               borderRadius: '6px',
-              border: '1px solid #2a2a4a',
-              backgroundColor: '#0f0f23',
-              color: '#aaa',
+              border: '1px solid var(--color-border-subtle)',
+              backgroundColor: 'var(--color-bg-canvas)',
+              color: 'var(--color-text-secondary)',
               cursor: 'pointer',
               fontSize: '14px',
               whiteSpace: 'nowrap',
             }}
           >
-            {showKey ? 'Hide' : 'Show'}
+            {showKey ? t('common.hide') : t('common.show')}
           </button>
         </div>
       </div>
 
       {/* Enabled Toggle */}
       <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <label style={{ color: '#aaa', fontSize: '12px' }}>Enabled</label>
+        <label style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>{t('common.enabled')}</label>
         <div
           onClick={() => setEnabled(!enabled)}
           style={{
             width: '44px',
             height: '22px',
             borderRadius: '11px',
-            backgroundColor: enabled ? '#4CAF50' : '#2a2a4a',
+            backgroundColor: enabled ? 'var(--color-success)' : 'var(--color-border-subtle)',
             cursor: 'pointer',
             position: 'relative',
             transition: 'background-color 0.2s',
@@ -245,22 +247,22 @@ export default function LlmProviderForm({
             padding: '8px 16px',
             borderRadius: '6px',
             border: 'none',
-            backgroundColor: '#4A90D9',
-            color: '#fff',
+            backgroundColor: 'var(--color-accent)',
+            color: 'var(--color-text-primary)',
             cursor: testState.status === 'testing' ? 'not-allowed' : 'pointer',
             opacity: testState.status === 'testing' ? 0.6 : 1,
             fontSize: '14px',
           }}
         >
-          {testState.status === 'testing' ? 'Testing...' : 'Test Connection'}
+          {testState.status === 'testing' ? t('common.testing') : t('common.testConnection')}
         </button>
         {testState.status === 'success' && (
-          <span style={{ marginLeft: '12px', color: '#4CAF50', fontSize: '13px' }}>
-            Connected ({testState.latencyMs}ms)
+          <span style={{ marginLeft: '12px', color: 'var(--color-success)', fontSize: '13px' }}>
+            {t('common.connected')} ({testState.latencyMs}ms)
           </span>
         )}
         {testState.status === 'error' && (
-          <span style={{ marginLeft: '12px', color: '#F44336', fontSize: '13px' }}>
+          <span style={{ marginLeft: '12px', color: 'var(--color-danger)', fontSize: '13px' }}>
             {testState.message}
           </span>
         )}
@@ -274,14 +276,14 @@ export default function LlmProviderForm({
           style={{
             padding: '8px 16px',
             borderRadius: '6px',
-            border: '1px solid #2a2a4a',
+            border: '1px solid var(--color-border-subtle)',
             backgroundColor: 'transparent',
-            color: '#aaa',
+            color: 'var(--color-text-secondary)',
             cursor: 'pointer',
             fontSize: '14px',
           }}
         >
-          Cancel
+          {t('common.cancel')}
         </button>
         <button
           type="button"
@@ -291,13 +293,13 @@ export default function LlmProviderForm({
             padding: '8px 16px',
             borderRadius: '6px',
             border: 'none',
-            backgroundColor: name.trim() ? '#4CAF50' : '#2a2a4a',
-            color: '#fff',
+            backgroundColor: name.trim() ? 'var(--color-success)' : 'var(--color-border-subtle)',
+            color: 'var(--color-text-primary)',
             cursor: name.trim() ? 'pointer' : 'not-allowed',
             fontSize: '14px',
           }}
         >
-          Save
+          {t('common.save')}
         </button>
       </div>
     </div>

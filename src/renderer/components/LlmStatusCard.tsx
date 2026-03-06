@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom'
 import { useConfig } from '../hooks/useConfig.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 const cardStyle: React.CSSProperties = {
-  backgroundColor: '#1a1a2e',
-  border: '1px solid #2a2a4a',
+  backgroundColor: 'var(--color-bg-elevated)',
+  border: '1px solid var(--color-border-subtle)',
   borderRadius: '8px',
   padding: '16px 20px',
 }
 
 const titleStyle: React.CSSProperties = {
-  color: '#fff',
+  color: 'var(--color-text-primary)',
   fontSize: '16px',
   fontWeight: 'bold',
   margin: '0 0 12px 0',
@@ -22,13 +23,16 @@ interface LlmConfig {
 }
 
 export function LlmStatusCard(): React.ReactElement {
+  const { t } = useUiPreferences()
   const { data, loading } = useConfig('llm')
 
   if (loading) {
     return (
       <div style={cardStyle}>
-        <h3 style={titleStyle}>AI Model</h3>
-        <p style={{ color: '#aaa', margin: 0, fontSize: '14px' }}>Loading...</p>
+        <h3 style={titleStyle}>{t('llm.title')}</h3>
+        <p style={{ color: 'var(--color-text-secondary)', margin: 0, fontSize: '14px' }}>
+          {t('llm.loading')}
+        </p>
       </div>
     )
   }
@@ -39,7 +43,7 @@ export function LlmStatusCard(): React.ReactElement {
 
   return (
     <div style={cardStyle}>
-      <h3 style={titleStyle}>AI Model</h3>
+      <h3 style={titleStyle}>{t('llm.title')}</h3>
 
       {isConfigured ? (
         <div>
@@ -49,35 +53,35 @@ export function LlmStatusCard(): React.ReactElement {
                 width: '10px',
                 height: '10px',
                 borderRadius: '50%',
-                backgroundColor: llm?.enabled !== false ? '#4CAF50' : '#aaa',
+                backgroundColor: llm?.enabled !== false ? 'var(--color-success)' : '#aaa',
               }}
             />
-            <span style={{ color: '#e0e0e0', fontSize: '14px' }}>
+            <span style={{ color: 'var(--color-text-primary)', fontSize: '14px' }}>
               {llm?.provider}
             </span>
           </div>
           {llm?.model && (
-            <p style={{ color: '#aaa', fontSize: '13px', margin: '0 0 8px 0' }}>
-              Model: {llm.model}
+            <p style={{ color: 'var(--color-text-secondary)', fontSize: '13px', margin: '0 0 8px 0' }}>
+              {t('llm.model')}: {llm.model}
             </p>
           )}
           <Link
             to="/config/llm"
-            style={{ color: '#4A90D9', fontSize: '14px', textDecoration: 'none' }}
+            style={{ color: 'var(--color-accent)', fontSize: '14px', textDecoration: 'none' }}
           >
-            Configure
+            {t('llm.configure')}
           </Link>
         </div>
       ) : (
         <div>
-          <p style={{ color: '#aaa', margin: '0 0 8px 0', fontSize: '14px' }}>
-            Not configured
+          <p style={{ color: 'var(--color-text-secondary)', margin: '0 0 8px 0', fontSize: '14px' }}>
+            {t('llm.notConfigured')}
           </p>
           <Link
             to="/config/llm"
-            style={{ color: '#4A90D9', fontSize: '14px', textDecoration: 'none' }}
+            style={{ color: 'var(--color-accent)', fontSize: '14px', textDecoration: 'none' }}
           >
-            Configure
+            {t('llm.configure')}
           </Link>
         </div>
       )}

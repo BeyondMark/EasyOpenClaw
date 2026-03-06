@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, Menu } from 'electron'
 import node_path from 'node:path'
 import { DaemonLifecycle } from './daemon-lifecycle.js'
 import { registerIpcHandlers, setupEventForwarding } from './ipc/handlers.js'
@@ -45,12 +45,16 @@ const createWindow = (): void => {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
+    autoHideMenuBar: true,
     webPreferences: {
       preload: node_path.join(import.meta.dirname, 'preload.mjs'),
       contextIsolation: true,
       nodeIntegration: false,
     },
   })
+
+  // Disable Electron's default app menu to avoid the framework menu bar in UI.
+  mainWindow.removeMenu()
 
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL)
@@ -64,6 +68,8 @@ const createWindow = (): void => {
 }
 
 app.whenReady().then(async () => {
+  Menu.setApplicationMenu(null)
+
   // Register IPC handlers before creating window
   registerIpcHandlers(() => daemonLifecycle.getClient())
 

@@ -69,7 +69,7 @@ export default function StepInstall({
   }, [onReady])
 
   const stateColor =
-    state === 'success' ? '#4CAF50' : state === 'failed' ? '#F44336' : '#e0e0e0'
+    state === 'success' ? 'var(--color-success)' : state === 'failed' ? 'var(--color-danger)' : '#e0e0e0'
 
   const stateLabel =
     state === 'idle'
@@ -82,8 +82,8 @@ export default function StepInstall({
 
   return (
     <div>
-      <h2 style={{ color: '#fff', margin: '0 0 8px', fontSize: '20px' }}>Install OpenClaw</h2>
-      <p style={{ color: '#aaa', margin: '0 0 24px', fontSize: '14px' }}>
+      <h2 style={{ color: 'var(--color-text-primary)', margin: '0 0 8px', fontSize: '20px' }}>Install OpenClaw</h2>
+      <p style={{ color: 'var(--color-text-secondary)', margin: '0 0 24px', fontSize: '14px' }}>
         Download and install OpenClaw framework
       </p>
 
@@ -110,24 +110,24 @@ export default function StepInstall({
       {/* Terminal output area */}
       <div
         style={{
-          backgroundColor: '#0a0a1a',
-          border: '1px solid #2a2a4a',
+          backgroundColor: 'var(--color-bg-muted)',
+          border: '1px solid var(--color-border-subtle)',
           borderRadius: '8px',
           padding: '16px',
           fontFamily: 'monospace',
           fontSize: '13px',
           lineHeight: '1.6',
-          color: '#aaa',
+          color: 'var(--color-text-secondary)',
           height: '260px',
           overflowY: 'auto',
           marginBottom: '20px',
         }}
       >
         {logs.length === 0 ? (
-          <span style={{ color: '#888' }}>Waiting for installation to start...</span>
+          <span style={{ color: 'var(--color-text-muted)' }}>Waiting for installation to start...</span>
         ) : (
           logs.map((line, i) => (
-            <div key={i} style={{ color: line.startsWith('Error:') ? '#F44336' : '#aaa' }}>
+            <div key={i} style={{ color: line.startsWith('Error:') ? 'var(--color-danger)' : '#aaa' }}>
               {line}
             </div>
           ))
@@ -140,11 +140,11 @@ export default function StepInstall({
         <div
           style={{
             backgroundColor: 'rgba(244, 67, 54, 0.1)',
-            border: '1px solid #F44336',
+            border: '1px solid var(--color-danger)',
             borderRadius: '8px',
             padding: '12px 16px',
             marginBottom: '16px',
-            color: '#F44336',
+            color: 'var(--color-danger)',
             fontSize: '14px',
           }}
         >
@@ -160,8 +160,8 @@ export default function StepInstall({
             disabled={state === 'running'}
             style={{
               padding: '10px 20px',
-              backgroundColor: state === 'running' ? '#2a2a4a' : '#4A90D9',
-              color: '#fff',
+              backgroundColor: state === 'running' ? 'var(--color-border-subtle)' : 'var(--color-accent)',
+              color: 'var(--color-text-primary)',
               border: 'none',
               borderRadius: '6px',
               cursor: state === 'running' ? 'not-allowed' : 'pointer',
@@ -183,8 +183,8 @@ export default function StepInstall({
             disabled={state === 'running'}
             style={{
               padding: '10px 20px',
-              backgroundColor: '#2a2a4a',
-              color: '#e0e0e0',
+              backgroundColor: 'var(--color-border-subtle)',
+              color: 'var(--color-text-primary)',
               border: 'none',
               borderRadius: '6px',
               cursor: state === 'running' ? 'not-allowed' : 'pointer',

@@ -119,8 +119,8 @@ export default function StepEnvCheck({
             display: 'inline-block',
             width: '20px',
             height: '20px',
-            border: '2px solid #2a2a4a',
-            borderTop: '2px solid #4A90D9',
+            border: '2px solid var(--color-border-subtle)',
+            borderTop: '2px solid var(--color-accent)',
             borderRadius: '50%',
             animation: 'spin 0.8s linear infinite',
           }}
@@ -128,9 +128,9 @@ export default function StepEnvCheck({
       )
     }
     if (status === 'pass') {
-      return <span style={{ color: '#4CAF50', fontSize: '20px' }}>&#10003;</span>
+      return <span style={{ color: 'var(--color-success)', fontSize: '20px' }}>&#10003;</span>
     }
-    return <span style={{ color: '#F44336', fontSize: '20px' }}>&#10007;</span>
+    return <span style={{ color: 'var(--color-danger)', fontSize: '20px' }}>&#10007;</span>
   }
 
   return (
@@ -138,8 +138,8 @@ export default function StepEnvCheck({
       {/* Inline keyframes for spinner */}
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
 
-      <h2 style={{ color: '#fff', margin: '0 0 8px', fontSize: '20px' }}>Environment Check</h2>
-      <p style={{ color: '#aaa', margin: '0 0 24px', fontSize: '14px' }}>
+      <h2 style={{ color: 'var(--color-text-primary)', margin: '0 0 8px', fontSize: '20px' }}>Environment Check</h2>
+      <p style={{ color: 'var(--color-text-secondary)', margin: '0 0 24px', fontSize: '14px' }}>
         Verifying system requirements for OpenClaw
       </p>
 
@@ -147,11 +147,11 @@ export default function StepEnvCheck({
         <div
           style={{
             backgroundColor: 'rgba(244, 67, 54, 0.1)',
-            border: '1px solid #F44336',
+            border: '1px solid var(--color-danger)',
             borderRadius: '8px',
             padding: '12px 16px',
             marginBottom: '16px',
-            color: '#F44336',
+            color: 'var(--color-danger)',
             fontSize: '14px',
           }}
         >
@@ -161,8 +161,8 @@ export default function StepEnvCheck({
             style={{
               marginLeft: '12px',
               padding: '4px 12px',
-              backgroundColor: '#2a2a4a',
-              color: '#e0e0e0',
+              backgroundColor: 'var(--color-border-subtle)',
+              color: 'var(--color-text-primary)',
               border: 'none',
               borderRadius: '4px',
               cursor: 'pointer',
@@ -184,8 +184,8 @@ export default function StepEnvCheck({
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #2a2a4a',
+              backgroundColor: 'var(--color-bg-elevated)',
+              border: '1px solid var(--color-border-subtle)',
               borderRadius: '8px',
               padding: '14px 16px',
             }}
@@ -194,15 +194,15 @@ export default function StepEnvCheck({
               {statusIcon(item.status)}
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ color: '#fff', fontSize: '14px', fontWeight: 500 }}>{item.label}</div>
-              <div style={{ color: '#aaa', fontSize: '13px', marginTop: '2px' }}>
+              <div style={{ color: 'var(--color-text-primary)', fontSize: '14px', fontWeight: 500 }}>{item.label}</div>
+              <div style={{ color: 'var(--color-text-secondary)', fontSize: '13px', marginTop: '2px' }}>
                 {item.detail}
               </div>
             </div>
             {item.action && (
               <span
                 style={{
-                  color: '#FFC107',
+                  color: 'var(--color-warning)',
                   fontSize: '12px',
                   padding: '4px 10px',
                   backgroundColor: 'rgba(255, 193, 7, 0.1)',
@@ -219,13 +219,13 @@ export default function StepEnvCheck({
       {openclawExists && setupMode === null && (
         <div
           style={{
-            backgroundColor: '#1a1a2e',
-            border: '1px solid #2a2a4a',
+            backgroundColor: 'var(--color-bg-elevated)',
+            border: '1px solid var(--color-border-subtle)',
             borderRadius: '8px',
             padding: '20px',
           }}
         >
-          <p style={{ color: '#e0e0e0', margin: '0 0 16px', fontSize: '14px' }}>
+          <p style={{ color: 'var(--color-text-primary)', margin: '0 0 16px', fontSize: '14px' }}>
             An existing OpenClaw installation was detected. How would you like to proceed?
           </p>
           <div style={{ display: 'flex', gap: '12px' }}>
@@ -233,8 +233,8 @@ export default function StepEnvCheck({
               onClick={() => setSetupMode('import')}
               style={{
                 padding: '10px 20px',
-                backgroundColor: '#4A90D9',
-                color: '#fff',
+                backgroundColor: 'var(--color-accent)',
+                color: 'var(--color-text-primary)',
                 border: 'none',
                 borderRadius: '6px',
                 cursor: 'pointer',
@@ -247,8 +247,8 @@ export default function StepEnvCheck({
               onClick={() => setSetupMode('fresh')}
               style={{
                 padding: '10px 20px',
-                backgroundColor: '#2a2a4a',
-                color: '#e0e0e0',
+                backgroundColor: 'var(--color-border-subtle)',
+                color: 'var(--color-text-primary)',
                 border: 'none',
                 borderRadius: '6px',
                 cursor: 'pointer',
@@ -264,7 +264,7 @@ export default function StepEnvCheck({
       {setupMode !== null && (
         <div
           style={{
-            color: '#4CAF50',
+            color: 'var(--color-success)',
             fontSize: '13px',
             marginTop: '8px',
           }}

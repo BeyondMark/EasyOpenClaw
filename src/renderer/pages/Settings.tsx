@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { EasyClawSettings, LlmProviderConfig } from '../../shared/types.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 const DEFAULT_SETTINGS: EasyClawSettings = {
   tray: { minimizeToTray: true, closeAction: 'minimize' },
@@ -23,9 +24,9 @@ const PROTOCOL_DEFAULTS: Record<'anthropic' | 'openai', string> = {
 
 // Shared styles
 const cardStyle: React.CSSProperties = {
-  background: '#1a1a2e',
+  background: 'var(--color-bg-elevated)',
   borderRadius: '8px',
-  border: '1px solid #2a2a4a',
+  border: '1px solid var(--color-border-subtle)',
   padding: '20px',
   marginBottom: '16px',
 }
@@ -34,13 +35,13 @@ const sectionTitleStyle: React.CSSProperties = {
   margin: '0 0 4px',
   fontSize: '16px',
   fontWeight: 600,
-  color: '#fff',
+  color: 'var(--color-text-primary)',
 }
 
 const descriptionStyle: React.CSSProperties = {
   margin: '0 0 16px',
   fontSize: '13px',
-  color: '#aaa',
+  color: 'var(--color-text-secondary)',
   lineHeight: '1.5',
 }
 
@@ -48,13 +49,13 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   marginBottom: '6px',
   fontSize: '13px',
-  color: '#e0e0e0',
+  color: 'var(--color-text-primary)',
 }
 
 const inputStyle: React.CSSProperties = {
-  background: '#0f0f23',
-  border: '1px solid #2a2a4a',
-  color: '#e0e0e0',
+  background: 'var(--color-bg-canvas)',
+  border: '1px solid var(--color-border-subtle)',
+  color: 'var(--color-text-primary)',
   padding: '8px 12px',
   borderRadius: '4px',
   fontSize: '13px',
@@ -64,8 +65,8 @@ const inputStyle: React.CSSProperties = {
 }
 
 const buttonStyle: React.CSSProperties = {
-  background: '#4A90D9',
-  color: '#fff',
+  background: 'var(--color-accent)',
+  color: 'var(--color-text-primary)',
   border: 'none',
   padding: '8px 16px',
   borderRadius: '4px',
@@ -74,9 +75,9 @@ const buttonStyle: React.CSSProperties = {
 }
 
 const secondaryButtonStyle: React.CSSProperties = {
-  background: '#2a2a4a',
-  color: '#e0e0e0',
-  border: '1px solid #3a3a5a',
+  background: 'var(--color-border-subtle)',
+  color: 'var(--color-text-primary)',
+  border: '1px solid var(--color-border-strong)',
   padding: '8px 16px',
   borderRadius: '4px',
   cursor: 'pointer',
@@ -84,6 +85,7 @@ const secondaryButtonStyle: React.CSSProperties = {
 }
 
 export default function Settings(): React.ReactElement {
+  const { t } = useUiPreferences()
   const [settings, setSettings] = useState<EasyClawSettings>(DEFAULT_SETTINGS)
   const [llm, setLlm] = useState<LlmProviderConfig>(DEFAULT_LLM)
   const [version, setVersion] = useState(0)
@@ -91,7 +93,10 @@ export default function Settings(): React.ReactElement {
   const [testResult, setTestResult] = useState<{ status: 'idle' | 'loading' | 'success' | 'error'; message?: string }>({
     status: 'idle',
   })
-  const [saveMessage, setSaveMessage] = useState<string | null>(null)
+  const [saveMessage, setSaveMessage] = useState<{
+    type: 'success' | 'error'
+    message: string
+  } | null>(null)
 
   // Load settings on mount
   useEffect(() => {
@@ -135,16 +140,22 @@ export default function Settings(): React.ReactElement {
       const res = await window.easyclaw?.config.set('settings', settingsToSave, version)
       if (res?.ok) {
         setVersion((prev) => prev + 1)
-        setSaveMessage('Settings saved successfully')
+        setSaveMessage({ type: 'success', message: t('settings.saveSuccess') })
       } else if (res) {
-        setSaveMessage('Failed to save: ' + (res as { error: string }).error)
+        setSaveMessage({
+          type: 'error',
+          message: `${t('settings.saveFailedPrefix')}: ${(res as { error: string }).error}`,
+        })
       }
     } catch (e) {
-      setSaveMessage('Failed to save: ' + String(e))
+      setSaveMessage({
+        type: 'error',
+        message: `${t('settings.saveFailedPrefix')}: ${String(e)}`,
+      })
     }
 
     setTimeout(() => setSaveMessage(null), 3000)
-  }, [settings, llm, version])
+  }, [settings, llm, version, t])
 
   // Test LLM connection
   const handleTestConnection = useCallback(async () => {
@@ -154,7 +165,7 @@ export default function Settings(): React.ReactElement {
       // Attempt a simple validation via config.validate
       const res = await window.easyclaw?.config.validate({ llm })
       if (res?.ok) {
-        setTestResult({ status: 'success', message: 'Connection successful' })
+        setTestResult({ status: 'success', message: t('settings.connectionSuccess') })
       } else if (res) {
         setTestResult({ status: 'error', message: (res as { error: string }).error })
       }
@@ -163,7 +174,7 @@ export default function Settings(): React.ReactElement {
     }
 
     setTimeout(() => setTestResult({ status: 'idle' }), 5000)
-  }, [llm])
+  }, [llm, t])
 
   // Protocol change handler
   const handleProtocolChange = useCallback(
@@ -178,8 +189,10 @@ export default function Settings(): React.ReactElement {
   )
 
   return (
-    <div style={{ color: '#fff', maxWidth: '640px' }}>
-      <h1 style={{ margin: '0 0 20px', fontSize: '24px', fontWeight: 'bold' }}>EasyOpenClaw Settings</h1>
+    <div style={{ color: 'var(--color-text-primary)', maxWidth: '640px' }}>
+      <h1 style={{ margin: '0 0 20px', fontSize: '24px', fontWeight: 'bold' }}>
+        {t('settings.title')}
+      </h1>
 
       {/* Save message banner */}
       {saveMessage && (
@@ -189,53 +202,55 @@ export default function Settings(): React.ReactElement {
             marginBottom: '16px',
             borderRadius: '4px',
             fontSize: '13px',
-            background: saveMessage.includes('success') ? '#1a3a1a' : '#3a1a1a',
-            border: saveMessage.includes('success') ? '1px solid #4CAF50' : '1px solid #F44336',
-            color: saveMessage.includes('success') ? '#4CAF50' : '#F44336',
+            background: saveMessage.type === 'success' ? '#1a3a1a' : '#3a1a1a',
+            border:
+              saveMessage.type === 'success'
+                ? '1px solid var(--color-success)'
+                : '1px solid var(--color-danger)',
+            color: saveMessage.type === 'success' ? 'var(--color-success)' : 'var(--color-danger)',
           }}
         >
-          {saveMessage}
+          {saveMessage.message}
         </div>
       )}
 
       {/* Section 1: AI Repair LLM Config */}
       <div style={cardStyle}>
-        <h2 style={sectionTitleStyle}>AI Repair Engine</h2>
+        <h2 style={sectionTitleStyle}>{t('settings.section.aiRepair.title')}</h2>
         <p style={descriptionStyle}>
-          Configure the LLM provider used for automatic error diagnosis and repair. Without this, AI repair features
-          will be disabled.
+          {t('settings.section.aiRepair.description')}
         </p>
 
         {/* Protocol selector */}
         <div style={{ marginBottom: '14px' }}>
-          <span style={labelStyle}>Protocol</span>
+          <span style={labelStyle}>{t('common.protocol')}</span>
           <div style={{ display: 'flex', gap: '16px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#e0e0e0', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-text-primary)', cursor: 'pointer' }}>
               <input
                 type="radio"
                 name="protocol"
                 checked={llm.protocol === 'anthropic'}
                 onChange={() => handleProtocolChange('anthropic')}
-                style={{ accentColor: '#4A90D9' }}
+                style={{ accentColor: 'var(--color-accent)' }}
               />
-              Anthropic Compatible
+              {t('config.llm.protocolAnthropic')}
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#e0e0e0', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-text-primary)', cursor: 'pointer' }}>
               <input
                 type="radio"
                 name="protocol"
                 checked={llm.protocol === 'openai'}
                 onChange={() => handleProtocolChange('openai')}
-                style={{ accentColor: '#4A90D9' }}
+                style={{ accentColor: 'var(--color-accent)' }}
               />
-              OpenAI Compatible
+              {t('config.llm.protocolOpenai')}
             </label>
           </div>
         </div>
 
         {/* Endpoint URL */}
         <div style={{ marginBottom: '14px' }}>
-          <label style={labelStyle}>Endpoint URL</label>
+          <label style={labelStyle}>{t('common.endpointUrl')}</label>
           <input
             type="text"
             value={llm.baseUrl}
@@ -247,13 +262,13 @@ export default function Settings(): React.ReactElement {
 
         {/* API Key */}
         <div style={{ marginBottom: '14px' }}>
-          <label style={labelStyle}>API Key</label>
+          <label style={labelStyle}>{t('common.apiKey')}</label>
           <div style={{ position: 'relative' }}>
             <input
               type={showApiKey ? 'text' : 'password'}
               value={llm.apiKeyRef}
               onChange={(e) => setLlm((prev) => ({ ...prev, apiKeyRef: e.target.value }))}
-              placeholder="Enter your API key"
+              placeholder={t('settings.apiKeyPlaceholder')}
               style={{ ...inputStyle, paddingRight: '60px' }}
             />
             <button
@@ -265,13 +280,13 @@ export default function Settings(): React.ReactElement {
                 transform: 'translateY(-50%)',
                 background: 'none',
                 border: 'none',
-                color: '#aaa',
+                color: 'var(--color-text-secondary)',
                 cursor: 'pointer',
                 fontSize: '12px',
                 padding: '2px 4px',
               }}
             >
-              {showApiKey ? 'Hide' : 'Show'}
+              {showApiKey ? t('common.hide') : t('common.show')}
             </button>
           </div>
         </div>
@@ -286,31 +301,31 @@ export default function Settings(): React.ReactElement {
               opacity: testResult.status === 'loading' ? 0.6 : 1,
             }}
           >
-            {testResult.status === 'loading' ? 'Testing...' : 'Test Connection'}
+            {testResult.status === 'loading' ? t('common.testing') : t('common.testConnection')}
           </button>
           <button onClick={handleSave} style={buttonStyle}>
-            Save
+            {t('common.save')}
           </button>
           {testResult.status === 'success' && (
-            <span style={{ fontSize: '13px', color: '#4CAF50' }}>{testResult.message}</span>
+            <span style={{ fontSize: '13px', color: 'var(--color-success)' }}>{testResult.message}</span>
           )}
           {testResult.status === 'error' && (
-            <span style={{ fontSize: '13px', color: '#F44336' }}>{testResult.message}</span>
+            <span style={{ fontSize: '13px', color: 'var(--color-danger)' }}>{testResult.message}</span>
           )}
         </div>
 
-        <p style={{ margin: '12px 0 0', fontSize: '12px', color: '#888', fontStyle: 'italic' }}>
-          This is separate from OpenClaw&apos;s own LLM configuration.
+        <p style={{ margin: '12px 0 0', fontSize: '12px', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+          {t('settings.section.aiRepair.note')}
         </p>
       </div>
 
       {/* Section 2: Tray Behavior */}
       <div style={cardStyle}>
-        <h2 style={sectionTitleStyle}>Window Behavior</h2>
-        <p style={descriptionStyle}>Configure what happens when you close the application window.</p>
+        <h2 style={sectionTitleStyle}>{t('settings.section.windowBehavior.title')}</h2>
+        <p style={descriptionStyle}>{t('settings.section.windowBehavior.description')}</p>
 
         <div style={{ marginBottom: '14px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#e0e0e0', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--color-text-primary)', cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={settings.tray.minimizeToTray}
@@ -320,19 +335,19 @@ export default function Settings(): React.ReactElement {
                   tray: { ...prev.tray, minimizeToTray: e.target.checked },
                 }))
               }
-              style={{ accentColor: '#4A90D9' }}
+              style={{ accentColor: 'var(--color-accent)' }}
             />
-            Minimize to system tray on close
+            {t('settings.trayMinimizeOnClose')}
           </label>
-          <p style={{ margin: '4px 0 0 26px', fontSize: '12px', color: '#888' }}>
-            Keep the application running in the background when the window is closed.
+          <p style={{ margin: '4px 0 0 26px', fontSize: '12px', color: 'var(--color-text-muted)' }}>
+            {t('settings.trayMinimizeDescription')}
           </p>
         </div>
 
         <div>
-          <span style={{ ...labelStyle, marginBottom: '8px' }}>Close action</span>
+          <span style={{ ...labelStyle, marginBottom: '8px' }}>{t('settings.closeAction')}</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginLeft: '4px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#e0e0e0', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-text-primary)', cursor: 'pointer' }}>
               <input
                 type="radio"
                 name="closeAction"
@@ -343,11 +358,11 @@ export default function Settings(): React.ReactElement {
                     tray: { ...prev.tray, closeAction: 'minimize' },
                   }))
                 }
-                style={{ accentColor: '#4A90D9' }}
+                style={{ accentColor: 'var(--color-accent)' }}
               />
-              Minimize to tray
+              {t('settings.closeActionMinimize')}
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#e0e0e0', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-text-primary)', cursor: 'pointer' }}>
               <input
                 type="radio"
                 name="closeAction"
@@ -358,9 +373,9 @@ export default function Settings(): React.ReactElement {
                     tray: { ...prev.tray, closeAction: 'quit' },
                   }))
                 }
-                style={{ accentColor: '#4A90D9' }}
+                style={{ accentColor: 'var(--color-accent)' }}
               />
-              Quit application
+              {t('settings.closeActionQuit')}
             </label>
           </div>
         </div>
@@ -368,41 +383,43 @@ export default function Settings(): React.ReactElement {
 
       {/* Section 3: Autostart */}
       <div style={cardStyle}>
-        <h2 style={sectionTitleStyle}>Startup</h2>
+        <h2 style={sectionTitleStyle}>{t('settings.section.startup.title')}</h2>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#e0e0e0', cursor: 'pointer' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--color-text-primary)', cursor: 'pointer' }}>
           <input
             type="checkbox"
             checked={settings.autostart}
             onChange={(e) => setSettings((prev) => ({ ...prev, autostart: e.target.checked }))}
-            style={{ accentColor: '#4A90D9' }}
+            style={{ accentColor: 'var(--color-accent)' }}
           />
-          Start EasyOpenClaw at login
+          {t('settings.startAtLogin')}
         </label>
-        <p style={{ margin: '4px 0 0 26px', fontSize: '12px', color: '#888' }}>
-          Automatically start EasyOpenClaw when you log in to your computer.
+        <p style={{ margin: '4px 0 0 26px', fontSize: '12px', color: 'var(--color-text-muted)' }}>
+          {t('settings.startAtLoginDescription')}
         </p>
       </div>
 
       {/* Section 4: About */}
       <div style={cardStyle}>
-        <h2 style={sectionTitleStyle}>About</h2>
-        <p style={{ margin: '0 0 4px', fontSize: '14px', color: '#e0e0e0' }}>EasyOpenClaw v0.1.0</p>
-        <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#aaa' }}>OpenClaw management platform</p>
+        <h2 style={sectionTitleStyle}>{t('settings.section.about.title')}</h2>
+        <p style={{ margin: '0 0 4px', fontSize: '14px', color: 'var(--color-text-primary)' }}>EasyOpenClaw v0.1.0</p>
+        <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--color-text-secondary)' }}>
+          {t('settings.aboutDescription')}
+        </p>
         <div style={{ display: 'flex', gap: '12px' }}>
           <a
             href="#"
             onClick={(e) => e.preventDefault()}
-            style={{ color: '#4A90D9', fontSize: '13px', textDecoration: 'none' }}
+            style={{ color: 'var(--color-accent)', fontSize: '13px', textDecoration: 'none' }}
           >
-            View on GitHub
+            {t('settings.aboutGithub')}
           </a>
           <a
             href="#"
             onClick={(e) => e.preventDefault()}
-            style={{ color: '#4A90D9', fontSize: '13px', textDecoration: 'none' }}
+            style={{ color: 'var(--color-accent)', fontSize: '13px', textDecoration: 'none' }}
           >
-            Report Issue
+            {t('settings.aboutReportIssue')}
           </a>
         </div>
       </div>

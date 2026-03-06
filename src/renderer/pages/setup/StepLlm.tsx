@@ -78,8 +78,8 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
 
   return (
     <div>
-      <h2 style={{ color: '#fff', margin: '0 0 8px', fontSize: '20px' }}>LLM Provider</h2>
-      <p style={{ color: '#aaa', margin: '0 0 24px', fontSize: '14px' }}>
+      <h2 style={{ color: 'var(--color-text-primary)', margin: '0 0 8px', fontSize: '20px' }}>LLM Provider</h2>
+      <p style={{ color: 'var(--color-text-secondary)', margin: '0 0 24px', fontSize: '14px' }}>
         Configure the AI model provider for OpenClaw
       </p>
 
@@ -95,17 +95,17 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
               style={{
                 flex: 1,
                 padding: '20px',
-                backgroundColor: isSelected ? '#1a1a2e' : '#0f0f23',
-                border: isSelected ? '2px solid #4A90D9' : '1px solid #2a2a4a',
+                backgroundColor: isSelected ? 'var(--color-bg-elevated)' : 'var(--color-bg-canvas)',
+                border: isSelected ? '2px solid var(--color-accent)' : '1px solid var(--color-border-subtle)',
                 borderRadius: '8px',
                 cursor: 'pointer',
                 textAlign: 'left',
               }}
             >
-              <div style={{ color: isSelected ? '#4A90D9' : '#fff', fontSize: '15px', fontWeight: 600 }}>
+              <div style={{ color: isSelected ? 'var(--color-accent)' : '#fff', fontSize: '15px', fontWeight: 600 }}>
                 {info.label}
               </div>
-              <div style={{ color: '#aaa', fontSize: '13px', marginTop: '6px' }}>
+              <div style={{ color: 'var(--color-text-secondary)', fontSize: '13px', marginTop: '6px' }}>
                 {info.description}
               </div>
             </button>
@@ -117,8 +117,8 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
       {protocol !== null && (
         <div
           style={{
-            backgroundColor: '#1a1a2e',
-            border: '1px solid #2a2a4a',
+            backgroundColor: 'var(--color-bg-elevated)',
+            border: '1px solid var(--color-border-subtle)',
             borderRadius: '8px',
             padding: '20px',
           }}
@@ -128,7 +128,7 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
             <label
               style={{
                 display: 'block',
-                color: '#e0e0e0',
+                color: 'var(--color-text-primary)',
                 fontSize: '13px',
                 marginBottom: '6px',
               }}
@@ -146,10 +146,10 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
               style={{
                 width: '100%',
                 padding: '8px 12px',
-                backgroundColor: '#0f0f23',
-                border: '1px solid #2a2a4a',
+                backgroundColor: 'var(--color-bg-canvas)',
+                border: '1px solid var(--color-border-subtle)',
                 borderRadius: '4px',
-                color: '#e0e0e0',
+                color: 'var(--color-text-primary)',
                 fontSize: '14px',
                 boxSizing: 'border-box',
               }}
@@ -161,7 +161,7 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
             <label
               style={{
                 display: 'block',
-                color: '#e0e0e0',
+                color: 'var(--color-text-primary)',
                 fontSize: '13px',
                 marginBottom: '6px',
               }}
@@ -181,10 +181,10 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
                 style={{
                   width: '100%',
                   padding: '8px 44px 8px 12px',
-                  backgroundColor: '#0f0f23',
-                  border: '1px solid #2a2a4a',
+                  backgroundColor: 'var(--color-bg-canvas)',
+                  border: '1px solid var(--color-border-subtle)',
                   borderRadius: '4px',
-                  color: '#e0e0e0',
+                  color: 'var(--color-text-primary)',
                   fontSize: '14px',
                   boxSizing: 'border-box',
                 }}
@@ -199,7 +199,7 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
                   transform: 'translateY(-50%)',
                   background: 'none',
                   border: 'none',
-                  color: '#888',
+                  color: 'var(--color-text-muted)',
                   cursor: 'pointer',
                   fontSize: '13px',
                   padding: '2px 4px',
@@ -208,7 +208,7 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
                 {showKey ? 'Hide' : 'Show'}
               </button>
             </div>
-            <p style={{ color: '#888', fontSize: '12px', margin: '6px 0 0' }}>
+            <p style={{ color: 'var(--color-text-muted)', fontSize: '12px', margin: '6px 0 0' }}>
               Optional for local models like Ollama
             </p>
           </div>
@@ -221,8 +221,8 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
               style={{
                 padding: '10px 20px',
                 backgroundColor:
-                  testState === 'testing' || !endpoint.trim() ? '#2a2a4a' : '#4A90D9',
-                color: '#fff',
+                  testState === 'testing' || !endpoint.trim() ? 'var(--color-border-subtle)' : 'var(--color-accent)',
+                color: 'var(--color-text-primary)',
                 border: 'none',
                 borderRadius: '6px',
                 cursor:
@@ -235,10 +235,10 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
             </button>
 
             {testState === 'success' && (
-              <span style={{ color: '#4CAF50', fontSize: '14px' }}>&#10003; {testMessage}</span>
+              <span style={{ color: 'var(--color-success)', fontSize: '14px' }}>&#10003; {testMessage}</span>
             )}
             {testState === 'error' && (
-              <span style={{ color: '#F44336', fontSize: '14px' }}>&#10007; {testMessage}</span>
+              <span style={{ color: 'var(--color-danger)', fontSize: '14px' }}>&#10007; {testMessage}</span>
             )}
           </div>
         </div>
@@ -251,7 +251,7 @@ export default function StepLlm({ onReady }: StepLlmProps): React.ReactElement {
           style={{
             background: 'none',
             border: 'none',
-            color: '#888',
+            color: 'var(--color-text-muted)',
             cursor: 'pointer',
             fontSize: '13px',
             textDecoration: 'underline',

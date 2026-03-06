@@ -49,22 +49,22 @@ export default function StepComplete({ completedSteps }: StepCompleteProps): Rea
       </div>
       <h2
         style={{
-          color: '#4CAF50',
+          color: 'var(--color-success)',
           margin: '0 0 8px',
           fontSize: '24px',
         }}
       >
         Setup Complete!
       </h2>
-      <p style={{ color: '#aaa', margin: '0 0 32px', fontSize: '14px' }}>
+      <p style={{ color: 'var(--color-text-secondary)', margin: '0 0 32px', fontSize: '14px' }}>
         EasyOpenClaw is ready to manage your OpenClaw instance
       </p>
 
       {/* Summary checklist */}
       <div
         style={{
-          backgroundColor: '#1a1a2e',
-          border: '1px solid #2a2a4a',
+          backgroundColor: 'var(--color-bg-elevated)',
+          border: '1px solid var(--color-border-subtle)',
           borderRadius: '8px',
           padding: '20px',
           marginBottom: '24px',
@@ -75,7 +75,7 @@ export default function StepComplete({ completedSteps }: StepCompleteProps): Rea
       >
         <div
           style={{
-            color: '#e0e0e0',
+            color: 'var(--color-text-primary)',
             fontSize: '13px',
             fontWeight: 600,
             marginBottom: '12px',
@@ -95,10 +95,10 @@ export default function StepComplete({ completedSteps }: StepCompleteProps): Rea
                 alignItems: 'center',
                 gap: '10px',
                 padding: '8px 0',
-                borderBottom: i < STEP_LABELS.length - 1 ? '1px solid #2a2a4a' : 'none',
+                borderBottom: i < STEP_LABELS.length - 1 ? '1px solid var(--color-border-subtle)' : 'none',
               }}
             >
-              <span style={{ color: done ? '#4CAF50' : '#888', fontSize: '16px' }}>
+              <span style={{ color: done ? 'var(--color-success)' : '#888', fontSize: '16px' }}>
                 {done ? '\u2713' : '\u2014'}
               </span>
               <span style={{ color: done ? '#e0e0e0' : '#888', fontSize: '14px' }}>{label}</span>
@@ -110,8 +110,8 @@ export default function StepComplete({ completedSteps }: StepCompleteProps): Rea
       {/* Preferences */}
       <div
         style={{
-          backgroundColor: '#1a1a2e',
-          border: '1px solid #2a2a4a',
+          backgroundColor: 'var(--color-bg-elevated)',
+          border: '1px solid var(--color-border-subtle)',
           borderRadius: '8px',
           padding: '20px',
           marginBottom: '32px',
@@ -122,7 +122,7 @@ export default function StepComplete({ completedSteps }: StepCompleteProps): Rea
       >
         <div
           style={{
-            color: '#e0e0e0',
+            color: 'var(--color-text-primary)',
             fontSize: '13px',
             fontWeight: 600,
             marginBottom: '12px',
@@ -140,17 +140,17 @@ export default function StepComplete({ completedSteps }: StepCompleteProps): Rea
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '10px 0',
-            borderBottom: '1px solid #2a2a4a',
+            borderBottom: '1px solid var(--color-border-subtle)',
             cursor: 'pointer',
           }}
         >
-          <span style={{ color: '#e0e0e0', fontSize: '14px' }}>Start at login</span>
+          <span style={{ color: 'var(--color-text-primary)', fontSize: '14px' }}>Start at login</span>
           <div
             onClick={() => setAutostart((v) => !v)}
             style={{
               width: '44px',
               height: '24px',
-              backgroundColor: autostart ? '#4A90D9' : '#2a2a4a',
+              backgroundColor: autostart ? 'var(--color-accent)' : 'var(--color-border-subtle)',
               borderRadius: '12px',
               position: 'relative',
               cursor: 'pointer',
@@ -182,13 +182,13 @@ export default function StepComplete({ completedSteps }: StepCompleteProps): Rea
             cursor: 'pointer',
           }}
         >
-          <span style={{ color: '#e0e0e0', fontSize: '14px' }}>Minimize to tray on close</span>
+          <span style={{ color: 'var(--color-text-primary)', fontSize: '14px' }}>Minimize to tray on close</span>
           <div
             onClick={() => setMinimizeToTray((v) => !v)}
             style={{
               width: '44px',
               height: '24px',
-              backgroundColor: minimizeToTray ? '#4A90D9' : '#2a2a4a',
+              backgroundColor: minimizeToTray ? 'var(--color-accent)' : 'var(--color-border-subtle)',
               borderRadius: '12px',
               position: 'relative',
               cursor: 'pointer',
@@ -217,8 +217,8 @@ export default function StepComplete({ completedSteps }: StepCompleteProps): Rea
         disabled={launching}
         style={{
           padding: '14px 36px',
-          backgroundColor: launching ? '#2a2a4a' : '#4A90D9',
-          color: '#fff',
+          backgroundColor: launching ? 'var(--color-border-subtle)' : 'var(--color-accent)',
+          color: 'var(--color-text-primary)',
           border: 'none',
           borderRadius: '8px',
           cursor: launching ? 'not-allowed' : 'pointer',

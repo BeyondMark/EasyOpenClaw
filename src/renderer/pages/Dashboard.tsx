@@ -2,14 +2,15 @@ import { GatewayStatusCard } from '../components/GatewayStatusCard.js'
 import { ChannelStatusCard } from '../components/ChannelStatusCard.js'
 import { LlmStatusCard } from '../components/LlmStatusCard.js'
 import { RecentEvents } from '../components/RecentEvents.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 const pageStyle: React.CSSProperties = {
-  backgroundColor: '#0f0f23',
+  backgroundColor: 'var(--color-bg-canvas)',
   minHeight: '100%',
 }
 
 const titleStyle: React.CSSProperties = {
-  color: '#fff',
+  color: 'var(--color-text-primary)',
   fontSize: '24px',
   fontWeight: 'bold',
   margin: '0 0 16px 0',
@@ -22,9 +23,11 @@ const gridStyle: React.CSSProperties = {
 }
 
 export default function Dashboard(): React.ReactElement {
+  const { t } = useUiPreferences()
+
   return (
     <div style={pageStyle}>
-      <h1 style={titleStyle}>Dashboard</h1>
+      <h1 style={titleStyle}>{t('page.dashboard.title')}</h1>
       <div style={gridStyle}>
         <div style={{ gridColumn: '1 / -1' }}>
           <GatewayStatusCard />

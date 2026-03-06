@@ -2,23 +2,27 @@ import { useState } from 'react'
 import type { ChannelStatus } from '../../shared/types.js'
 import { useChannels } from '../hooks/useChannels.js'
 import { ChannelConnectFlow } from '../components/ChannelConnectFlow.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 const PLATFORM_CARDS = [
-  { platform: 'whatsapp', emoji: '\uD83D\uDCAC', name: 'WhatsApp', desc: 'Connect via QR code' },
-  { platform: 'telegram', emoji: '\u2708\uFE0F', name: 'Telegram', desc: 'Connect with Bot Token' },
-  { platform: 'discord', emoji: '\uD83C\uDFAE', name: 'Discord', desc: 'Connect with Bot Token' },
-  { platform: 'slack', emoji: '\uD83D\uDCAC', name: 'Slack', desc: 'Connect with App Token' },
+  { platform: 'whatsapp', emoji: '\uD83D\uDCAC', name: 'WhatsApp', descKey: 'config.channels.card.whatsapp' },
+  { platform: 'telegram', emoji: '\u2708\uFE0F', name: 'Telegram', descKey: 'config.channels.card.telegram' },
+  { platform: 'discord', emoji: '\uD83C\uDFAE', name: 'Discord', descKey: 'config.channels.card.discord' },
+  { platform: 'slack', emoji: '\uD83D\uDCAC', name: 'Slack', descKey: 'config.channels.card.slack' },
 ] as const
 
-function formatRelativeTime(timestamp: number): string {
+function formatRelativeTime(
+  timestamp: number,
+  t: (key: string, fallback?: string) => string,
+): string {
   const seconds = Math.floor((Date.now() - timestamp) / 1000)
-  if (seconds < 60) return 'just now'
+  if (seconds < 60) return t('config.channels.time.justNow')
   const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `${String(minutes)}m ago`
+  if (minutes < 60) return `${String(minutes)}${t('config.channels.time.minutesAgoSuffix')}`
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${String(hours)}h ago`
+  if (hours < 24) return `${String(hours)}${t('config.channels.time.hoursAgoSuffix')}`
   const days = Math.floor(hours / 24)
-  return `${String(days)}d ago`
+  return `${String(days)}${t('config.channels.time.daysAgoSuffix')}`
 }
 
 function platformEmoji(platform: string): string {
@@ -32,6 +36,7 @@ function platformDisplayName(platform: string): string {
 }
 
 export default function ConfigChannels(): React.ReactElement {
+  const { t } = useUiPreferences()
   const { channels, loading } = useChannels()
   const [expandedPlatform, setExpandedPlatform] = useState<string | null>(null)
 
@@ -51,8 +56,8 @@ export default function ConfigChannels(): React.ReactElement {
 
   if (loading) {
     return (
-      <div style={{ padding: '32px', color: '#aaa' }}>
-        <p>Loading channels...</p>
+      <div style={{ padding: '32px', color: 'var(--color-text-secondary)' }}>
+        <p>{t('config.channels.loading')}</p>
       </div>
     )
   }
@@ -60,19 +65,23 @@ export default function ConfigChannels(): React.ReactElement {
   return (
     <div style={{ padding: '32px', maxWidth: '900px' }}>
       {/* Page header */}
-      <h1 style={{ color: '#fff', fontSize: '24px', margin: '0 0 4px' }}>Channel Management</h1>
-      <p style={{ color: '#aaa', fontSize: '14px', margin: '0 0 32px' }}>
-        Connect messaging platforms to your OpenClaw instance.
+      <h1 style={{ color: 'var(--color-text-primary)', fontSize: '24px', margin: '0 0 4px' }}>
+        {t('config.channels.title')}
+      </h1>
+      <p style={{ color: 'var(--color-text-secondary)', fontSize: '14px', margin: '0 0 32px' }}>
+        {t('config.channels.description')}
       </p>
 
       {/* Connected Channels section */}
       <section style={{ marginBottom: '32px' }}>
-        <h2 style={{ color: '#e0e0e0', fontSize: '16px', margin: '0 0 12px' }}>
-          Connected Channels
+        <h2 style={{ color: 'var(--color-text-primary)', fontSize: '16px', margin: '0 0 12px' }}>
+          {t('config.channels.connectedSection')}
         </h2>
 
         {connectedChannels.length === 0 ? (
-          <p style={{ color: '#aaa', fontSize: '14px' }}>No channels connected yet.</p>
+          <p style={{ color: 'var(--color-text-secondary)', fontSize: '14px' }}>
+            {t('config.channels.noneConnected')}
+          </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {connectedChannels.map((ch: ChannelStatus) => (
@@ -82,8 +91,8 @@ export default function ConfigChannels(): React.ReactElement {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  backgroundColor: '#1a1a2e',
-                  border: '1px solid #2a2a4a',
+                  backgroundColor: 'var(--color-bg-elevated)',
+                  border: '1px solid var(--color-border-subtle)',
                   borderRadius: '8px',
                   padding: '12px 16px',
                 }}
@@ -94,17 +103,17 @@ export default function ConfigChannels(): React.ReactElement {
                       width: '10px',
                       height: '10px',
                       borderRadius: '50%',
-                      backgroundColor: ch.connected ? '#4CAF50' : '#F44336',
+                      backgroundColor: ch.connected ? 'var(--color-success)' : 'var(--color-danger)',
                       flexShrink: 0,
                     }}
                   />
-                  <span style={{ color: '#fff', fontSize: '14px' }}>
+                  <span style={{ color: 'var(--color-text-primary)', fontSize: '14px' }}>
                     {platformEmoji(ch.platform)} {platformDisplayName(ch.platform)}
                   </span>
-                  {ch.name && <span style={{ color: '#aaa', fontSize: '13px' }}>{ch.name}</span>}
+                  {ch.name && <span style={{ color: 'var(--color-text-secondary)', fontSize: '13px' }}>{ch.name}</span>}
                   {ch.lastSeen != null && (
-                    <span style={{ color: '#aaa', fontSize: '12px' }}>
-                      Last seen: {formatRelativeTime(ch.lastSeen)}
+                    <span style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>
+                      {t('common.lastSeen')}: {formatRelativeTime(ch.lastSeen, t)}
                     </span>
                   )}
                 </div>
@@ -112,8 +121,8 @@ export default function ConfigChannels(): React.ReactElement {
                   type="button"
                   style={{
                     backgroundColor: 'transparent',
-                    color: '#F44336',
-                    border: '1px solid #F44336',
+                    color: 'var(--color-danger)',
+                    border: '1px solid var(--color-danger)',
                     padding: '4px 12px',
                     borderRadius: '4px',
                     fontSize: '13px',
@@ -121,7 +130,7 @@ export default function ConfigChannels(): React.ReactElement {
                   }}
                   onClick={handleDisconnect}
                 >
-                  Disconnect
+                  {t('common.disconnect')}
                 </button>
               </div>
             ))}
@@ -131,7 +140,9 @@ export default function ConfigChannels(): React.ReactElement {
 
       {/* Add Channel section */}
       <section>
-        <h2 style={{ color: '#e0e0e0', fontSize: '16px', margin: '0 0 12px' }}>Add Channel</h2>
+        <h2 style={{ color: 'var(--color-text-primary)', fontSize: '16px', margin: '0 0 12px' }}>
+          {t('config.channels.addSection')}
+        </h2>
 
         <div
           style={{
@@ -146,11 +157,11 @@ export default function ConfigChannels(): React.ReactElement {
                 role="button"
                 tabIndex={0}
                 style={{
-                  backgroundColor: '#1a1a2e',
+                  backgroundColor: 'var(--color-bg-elevated)',
                   border:
                     expandedPlatform === card.platform
-                      ? '1px solid #4A90D9'
-                      : '1px solid #2a2a4a',
+                      ? '1px solid var(--color-accent)'
+                      : '1px solid var(--color-border-subtle)',
                   borderRadius: '8px',
                   padding: '16px',
                   minWidth: '200px',
@@ -166,19 +177,19 @@ export default function ConfigChannels(): React.ReactElement {
                 }}
               >
                 <div style={{ fontSize: '28px', marginBottom: '8px' }}>{card.emoji}</div>
-                <div style={{ color: '#fff', fontSize: '14px', fontWeight: 'bold' }}>
+                <div style={{ color: 'var(--color-text-primary)', fontSize: '14px', fontWeight: 'bold' }}>
                   {card.name}
                 </div>
-                <div style={{ color: '#aaa', fontSize: '12px', marginTop: '4px' }}>
-                  {card.desc}
+                <div style={{ color: 'var(--color-text-secondary)', fontSize: '12px', marginTop: '4px' }}>
+                  {t(card.descKey)}
                 </div>
               </div>
 
               {expandedPlatform === card.platform && (
                 <div
                   style={{
-                    backgroundColor: '#1a1a2e',
-                    border: '1px solid #2a2a4a',
+                    backgroundColor: 'var(--color-bg-elevated)',
+                    border: '1px solid var(--color-border-subtle)',
                     borderTop: 'none',
                     borderRadius: '0 0 8px 8px',
                     padding: '0 16px 16px',

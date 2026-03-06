@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useUiPreferences } from '../ui/preferences.js'
 
 interface ChannelConnectFlowProps {
   platform: string
@@ -8,9 +9,9 @@ interface ChannelConnectFlowProps {
 }
 
 const inputStyle: React.CSSProperties = {
-  backgroundColor: '#0f0f23',
-  border: '1px solid #2a2a4a',
-  color: '#e0e0e0',
+  backgroundColor: 'var(--color-bg-canvas)',
+  border: '1px solid var(--color-border-subtle)',
+  color: 'var(--color-text-primary)',
   padding: '8px 12px',
   borderRadius: '4px',
   fontSize: '14px',
@@ -19,8 +20,8 @@ const inputStyle: React.CSSProperties = {
 }
 
 const connectButtonStyle: React.CSSProperties = {
-  backgroundColor: '#4A90D9',
-  color: '#fff',
+  backgroundColor: 'var(--color-accent)',
+  color: 'var(--color-text-primary)',
   border: 'none',
   padding: '8px 20px',
   borderRadius: '4px',
@@ -31,8 +32,8 @@ const connectButtonStyle: React.CSSProperties = {
 
 const disconnectButtonStyle: React.CSSProperties = {
   backgroundColor: 'transparent',
-  color: '#F44336',
-  border: '1px solid #F44336',
+  color: 'var(--color-danger)',
+  border: '1px solid var(--color-danger)',
   padding: '8px 20px',
   borderRadius: '4px',
   fontSize: '14px',
@@ -41,14 +42,14 @@ const disconnectButtonStyle: React.CSSProperties = {
 }
 
 const linkStyle: React.CSSProperties = {
-  color: '#4A90D9',
+  color: 'var(--color-accent)',
   fontSize: '12px',
   marginTop: '4px',
   display: 'block',
 }
 
 const labelStyle: React.CSSProperties = {
-  color: '#aaa',
+  color: 'var(--color-text-secondary)',
   fontSize: '13px',
   marginBottom: '4px',
   display: 'block',
@@ -60,6 +61,7 @@ export function ChannelConnectFlow({
   onConnect,
   onDisconnect,
 }: ChannelConnectFlowProps): React.ReactElement {
+  const { t } = useUiPreferences()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fields, setFields] = useState<Record<string, string>>({})
@@ -94,13 +96,15 @@ export function ChannelConnectFlow({
               width: '10px',
               height: '10px',
               borderRadius: '50%',
-              backgroundColor: '#4CAF50',
+              backgroundColor: 'var(--color-success)',
             }}
           />
-          <span style={{ color: '#4CAF50', fontSize: '14px', fontWeight: 'bold' }}>Connected</span>
+          <span style={{ color: 'var(--color-success)', fontSize: '14px', fontWeight: 'bold' }}>
+            {t('common.connected')}
+          </span>
         </div>
         <button type="button" style={disconnectButtonStyle} onClick={handleDisconnect}>
-          Disconnect
+          {t('common.disconnect')}
         </button>
       </div>
     )
@@ -108,12 +112,12 @@ export function ChannelConnectFlow({
 
   return (
     <div style={{ padding: '16px 0' }}>
-      {renderPlatformFields(platform, fields, updateField)}
+      {renderPlatformFields(platform, fields, updateField, t)}
 
       {error && (
         <div
           style={{
-            color: '#F44336',
+            color: 'var(--color-danger)',
             fontSize: '13px',
             marginTop: '8px',
             padding: '8px',
@@ -135,7 +139,7 @@ export function ChannelConnectFlow({
         onClick={handleConnect}
         disabled={loading}
       >
-        {loading ? 'Connecting...' : 'Connect'}
+        {loading ? t('common.connecting') : t('common.connect')}
       </button>
     </div>
   )
@@ -145,6 +149,7 @@ function renderPlatformFields(
   platform: string,
   fields: Record<string, string>,
   updateField: (key: string, value: string) => void,
+  t: (key: string, fallback?: string) => string,
 ): React.ReactElement {
   switch (platform) {
     case 'whatsapp':
@@ -152,24 +157,24 @@ function renderPlatformFields(
         <div>
           <div
             style={{
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #2a2a4a',
+              backgroundColor: 'var(--color-bg-elevated)',
+              border: '1px solid var(--color-border-subtle)',
               borderRadius: '8px',
               width: '200px',
               height: '200px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#aaa',
+              color: 'var(--color-text-secondary)',
               fontSize: '13px',
               textAlign: 'center',
               padding: '16px',
             }}
           >
-            QR Code will appear here
+            {t('channelFlow.qrPlaceholder')}
           </div>
-          <p style={{ color: '#aaa', fontSize: '13px', marginTop: '8px' }}>
-            Scan the QR code with WhatsApp on your phone to connect.
+          <p style={{ color: 'var(--color-text-secondary)', fontSize: '13px', marginTop: '8px' }}>
+            {t('channelFlow.qrHint')}
           </p>
         </div>
       )
@@ -177,7 +182,7 @@ function renderPlatformFields(
     case 'telegram':
       return (
         <div>
-          <label style={labelStyle}>Bot Token</label>
+          <label style={labelStyle}>{t('channelFlow.botToken')}</label>
           <input
             type="text"
             style={inputStyle}
@@ -185,29 +190,29 @@ function renderPlatformFields(
             value={fields.token || ''}
             onChange={(e) => updateField('token', e.target.value)}
           />
-          <span style={linkStyle}>Get token from @BotFather on Telegram</span>
+          <span style={linkStyle}>{t('channelFlow.telegramTokenHint')}</span>
         </div>
       )
 
     case 'discord':
       return (
         <div>
-          <label style={labelStyle}>Bot Token</label>
+          <label style={labelStyle}>{t('channelFlow.botToken')}</label>
           <input
             type="text"
             style={inputStyle}
-            placeholder="Enter your Discord bot token"
+            placeholder={t('channelFlow.discordTokenPlaceholder')}
             value={fields.token || ''}
             onChange={(e) => updateField('token', e.target.value)}
           />
-          <span style={linkStyle}>Get token from Discord Developer Portal</span>
+          <span style={linkStyle}>{t('channelFlow.discordTokenHint')}</span>
         </div>
       )
 
     case 'slack':
       return (
         <div>
-          <label style={labelStyle}>App Token</label>
+          <label style={labelStyle}>{t('channelFlow.appToken')}</label>
           <input
             type="text"
             style={{ ...inputStyle, marginBottom: '12px' }}
@@ -215,11 +220,11 @@ function renderPlatformFields(
             value={fields.token || ''}
             onChange={(e) => updateField('token', e.target.value)}
           />
-          <label style={labelStyle}>Workspace Name</label>
+          <label style={labelStyle}>{t('channelFlow.workspaceName')}</label>
           <input
             type="text"
             style={inputStyle}
-            placeholder="my-workspace"
+            placeholder={t('channelFlow.workspacePlaceholder')}
             value={fields.workspace || ''}
             onChange={(e) => updateField('workspace', e.target.value)}
           />
@@ -229,11 +234,11 @@ function renderPlatformFields(
     default:
       return (
         <div>
-          <label style={labelStyle}>Token</label>
+          <label style={labelStyle}>{t('common.token')}</label>
           <input
             type="text"
             style={inputStyle}
-            placeholder="Enter your authentication token"
+            placeholder={t('channelFlow.tokenPlaceholder')}
             value={fields.token || ''}
             onChange={(e) => updateField('token', e.target.value)}
           />

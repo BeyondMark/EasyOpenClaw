@@ -1,112 +1,94 @@
 import { NavLink } from 'react-router-dom'
 import { useGatewayStatus } from '../hooks/useGatewayStatus.js'
+import { useUiPreferences } from '../ui/preferences.js'
+import type { TranslationKey } from '../ui/translations.js'
 
-const navItems = [
-  { path: '/', label: 'Dashboard', icon: '\u{1F4CA}' },
-  { path: '/config/llm', label: 'AI Models', icon: '\u{1F916}', group: 'OpenClaw Config' },
-  { path: '/config/channels', label: 'Channels', icon: '\u{1F4AC}', group: 'OpenClaw Config' },
-  { path: '/config/gateway', label: 'Gateway', icon: '\u{1F310}', group: 'OpenClaw Config' },
-  { path: '/config/skills', label: 'Skills', icon: '\u26A1', group: 'OpenClaw Config' },
-  { path: '/config/advanced', label: 'Advanced', icon: '\u2699\uFE0F', group: 'OpenClaw Config' },
-  { path: '/logs', label: 'Logs', icon: '\u{1F4DD}' },
-  { path: '/settings', label: 'Settings', icon: '\u{1F527}' },
+interface NavItem {
+  path: string
+  labelKey: string
+  icon: string
+  groupKey?: string
+}
+
+const navItems: NavItem[] = [
+  { path: '/', labelKey: 'nav.dashboard', icon: '\u{1F4CA}' },
+  { path: '/config/llm', labelKey: 'nav.aiModels', icon: '\u{1F916}', groupKey: 'group.openclaw' },
+  { path: '/config/channels', labelKey: 'nav.channels', icon: '\u{1F4AC}', groupKey: 'group.openclaw' },
+  { path: '/config/gateway', labelKey: 'nav.gateway', icon: '\u{1F310}', groupKey: 'group.openclaw' },
+  { path: '/config/skills', labelKey: 'nav.skills', icon: '\u26A1', groupKey: 'group.openclaw' },
+  { path: '/config/advanced', labelKey: 'nav.advanced', icon: '\u2699\uFE0F', groupKey: 'group.openclaw' },
+  { path: '/logs', labelKey: 'nav.logs', icon: '\u{1F4DD}' },
+  { path: '/settings', labelKey: 'nav.settings', icon: '\u{1F527}' },
 ]
 
 const STATUS_COLORS: Record<string, string> = {
-  stopped: '#888',
-  starting: '#4A90D9',
-  running: '#4CAF50',
-  unhealthy: '#FFC107',
-  stopping: '#4A90D9',
-  crashed: '#F44336',
-  repairing: '#4A90D9',
-  failed: '#F44336',
+  stopped: 'var(--color-text-muted)',
+  starting: 'var(--color-accent)',
+  running: 'var(--color-success)',
+  unhealthy: 'var(--color-warning)',
+  stopping: 'var(--color-accent)',
+  crashed: 'var(--color-danger)',
+  repairing: 'var(--color-accent)',
+  failed: 'var(--color-danger)',
 }
 
-// Pre-compute which items should show a group header
+const STATUS_LABEL_KEYS: Record<string, TranslationKey> = {
+  stopped: 'status.stopped',
+  starting: 'status.starting',
+  running: 'status.running',
+  unhealthy: 'status.unhealthy',
+  stopping: 'status.stopping',
+  crashed: 'status.crashed',
+  repairing: 'status.repairing',
+  failed: 'status.failed',
+}
+
 const navItemsWithGroupHeader = navItems.map((item, index) => {
-  const prevGroup = index > 0 ? navItems[index - 1].group : undefined
-  const showGroup = Boolean(item.group && item.group !== prevGroup)
+  const prevGroup = index > 0 ? navItems[index - 1].groupKey : undefined
+  const showGroup = Boolean(item.groupKey && item.groupKey !== prevGroup)
   return { ...item, showGroup }
 })
 
 export function Sidebar(): React.ReactElement {
   const { status } = useGatewayStatus()
+  const { t } = useUiPreferences()
+
+  const statusLabelKey = STATUS_LABEL_KEYS[status] ?? 'status.failed'
 
   return (
-    <nav
-      style={{
-        width: '220px',
-        backgroundColor: '#1a1a2e',
-        color: '#e0e0e0',
-        display: 'flex',
-        flexDirection: 'column',
-        padding: '16px 0',
-        borderRight: '1px solid #2a2a4a',
-      }}
-    >
-      <div style={{ padding: '0 16px 16px', fontSize: '18px', fontWeight: 'bold', color: '#fff' }}>
-        EasyOpenClaw
+    <nav className="sidebar">
+      <div className="sidebar-brand">
+        <span className="sidebar-brand-dot" />
+        <div>
+          <p className="sidebar-brand-title">{t('app.name')}</p>
+          <p className="sidebar-brand-subtitle">{t('app.tagline')}</p>
+        </div>
       </div>
 
-      <div style={{ flex: 1, overflow: 'auto' }}>
+      <div className="sidebar-scroll">
         {navItemsWithGroupHeader.map((item) => (
           <div key={item.path}>
-            {item.showGroup && (
-              <div
-                style={{
-                  padding: '12px 16px 4px',
-                  fontSize: '11px',
-                  textTransform: 'uppercase',
-                  color: '#888',
-                  letterSpacing: '1px',
-                }}
-              >
-                {item.group}
-              </div>
-            )}
+            {item.showGroup && <div className="sidebar-group">{t(item.groupKey ?? 'group.openclaw')}</div>}
             <NavLink
               to={item.path}
               end={item.path === '/'}
-              style={({ isActive }) => ({
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                color: isActive ? '#fff' : '#aaa',
-                backgroundColor: isActive ? '#2a2a4a' : 'transparent',
-                textDecoration: 'none',
-                fontSize: '14px',
-                borderLeft: isActive ? '3px solid #4A90D9' : '3px solid transparent',
-              })}
+              className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
             >
               <span>{item.icon}</span>
-              <span>{item.label}</span>
+              <span>{t(item.labelKey)}</span>
             </NavLink>
           </div>
         ))}
       </div>
 
-      {/* Gateway status indicator */}
-      <div
-        style={{
-          padding: '12px 16px',
-          borderTop: '1px solid #2a2a4a',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          fontSize: '13px',
-        }}
-      >
-        <div
-          style={{
-            width: '8px',
-            height: '8px',
-            borderRadius: '50%',
-            backgroundColor: STATUS_COLORS[status] || '#888',
-          }}
+      <div className="sidebar-footer">
+        <span
+          className="sidebar-status-dot"
+          style={{ backgroundColor: STATUS_COLORS[status] || 'var(--color-text-muted)' }}
         />
-        <span style={{ color: '#aaa' }}>Gateway: {status}</span>
+        <span>
+          {t('sidebar.gateway')}: {t(statusLabelKey, status)}
+        </span>
       </div>
     </nav>
   )

@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo } from 'react'
 import { useConfig } from '../hooks/useConfig.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 interface SkillEntry {
   name: string
@@ -17,6 +18,7 @@ interface SkillsConfigData {
 }
 
 export default function ConfigSkills(): React.ReactElement {
+  const { t } = useUiPreferences()
   const { data, loading, error, update } = useConfig('skills')
   const [expandedSkill, setExpandedSkill] = useState<string | null>(null)
 
@@ -46,15 +48,17 @@ export default function ConfigSkills(): React.ReactElement {
 
   if (loading) {
     return (
-      <div style={{ color: '#aaa', padding: '40px', textAlign: 'center' }}>
-        Loading configuration...
+      <div style={{ color: 'var(--color-text-secondary)', padding: '40px', textAlign: 'center' }}>
+        {t('common.loadingConfiguration')}
       </div>
     )
   }
 
   if (error) {
     return (
-      <div style={{ color: '#F44336', padding: '40px', textAlign: 'center' }}>Error: {error}</div>
+      <div style={{ color: 'var(--color-danger)', padding: '40px', textAlign: 'center' }}>
+        {t('common.errorPrefix')}: {error}
+      </div>
     )
   }
 
@@ -62,20 +66,20 @@ export default function ConfigSkills(): React.ReactElement {
     <div style={{ maxWidth: '720px' }}>
       {/* Page Header */}
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ color: '#fff', margin: '0 0 4px', fontSize: '24px', fontWeight: 600 }}>
-          Skills
+        <h1 style={{ color: 'var(--color-text-primary)', margin: '0 0 4px', fontSize: '24px', fontWeight: 600 }}>
+          {t('config.skills.title')}
         </h1>
-        <p style={{ color: '#aaa', margin: 0, fontSize: '14px' }}>
-          Manage OpenClaw skills and plugins
+        <p style={{ color: 'var(--color-text-secondary)', margin: 0, fontSize: '14px' }}>
+          {t('config.skills.description')}
         </p>
       </div>
 
       {/* Allow Bundled Toggle */}
       <div
         style={{
-          backgroundColor: '#1a1a2e',
+          backgroundColor: 'var(--color-bg-elevated)',
           borderRadius: '8px',
-          border: '1px solid #2a2a4a',
+          border: '1px solid var(--color-border-subtle)',
           padding: '16px 20px',
           marginBottom: '16px',
           display: 'flex',
@@ -84,11 +88,11 @@ export default function ConfigSkills(): React.ReactElement {
         }}
       >
         <div>
-          <div style={{ color: '#fff', fontSize: '14px', fontWeight: 600 }}>
-            Allow Bundled Skills
+          <div style={{ color: 'var(--color-text-primary)', fontSize: '14px', fontWeight: 600 }}>
+            {t('config.skills.allowBundledTitle')}
           </div>
-          <div style={{ color: '#aaa', fontSize: '12px', marginTop: '2px' }}>
-            Enable the default skill set that ships with OpenClaw
+          <div style={{ color: 'var(--color-text-secondary)', fontSize: '12px', marginTop: '2px' }}>
+            {t('config.skills.allowBundledDescription')}
           </div>
         </div>
         <div
@@ -97,7 +101,7 @@ export default function ConfigSkills(): React.ReactElement {
             width: '44px',
             height: '22px',
             borderRadius: '11px',
-            backgroundColor: allowBundled ? '#4CAF50' : '#2a2a4a',
+            backgroundColor: allowBundled ? 'var(--color-success)' : 'var(--color-border-subtle)',
             cursor: 'pointer',
             position: 'relative',
             transition: 'background-color 0.2s',
@@ -109,7 +113,7 @@ export default function ConfigSkills(): React.ReactElement {
               width: '18px',
               height: '18px',
               borderRadius: '50%',
-              backgroundColor: '#fff',
+              backgroundColor: 'var(--color-text-on-accent)',
               position: 'absolute',
               top: '2px',
               left: allowBundled ? '24px' : '2px',
@@ -122,29 +126,29 @@ export default function ConfigSkills(): React.ReactElement {
       {/* Info text */}
       <div
         style={{
-          color: '#4CAF50',
+          color: 'var(--color-success)',
           fontSize: '12px',
           marginBottom: '16px',
           padding: '0 4px',
         }}
       >
-        Changes apply immediately without restart
+        {t('config.skills.applyImmediate')}
       </div>
 
       {/* Skills List */}
       {skills.length === 0 ? (
         <div
           style={{
-            backgroundColor: '#1a1a2e',
+            backgroundColor: 'var(--color-bg-elevated)',
             borderRadius: '8px',
-            border: '1px solid #2a2a4a',
+            border: '1px solid var(--color-border-subtle)',
             padding: '40px',
             textAlign: 'center',
-            color: '#aaa',
+            color: 'var(--color-text-secondary)',
             fontSize: '14px',
           }}
         >
-          No skills installed
+          {t('config.skills.noSkills')}
         </div>
       ) : (
         <div>
@@ -152,9 +156,9 @@ export default function ConfigSkills(): React.ReactElement {
             <div
               key={skill.name}
               style={{
-                backgroundColor: '#1a1a2e',
+                backgroundColor: 'var(--color-bg-elevated)',
                 borderRadius: '8px',
-                border: '1px solid #2a2a4a',
+                border: '1px solid var(--color-border-subtle)',
                 marginBottom: '8px',
                 overflow: 'hidden',
               }}
@@ -176,12 +180,12 @@ export default function ConfigSkills(): React.ReactElement {
               >
                 {/* Skill Info */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ color: '#fff', fontSize: '14px', fontWeight: 600 }}>
+                  <div style={{ color: 'var(--color-text-primary)', fontSize: '14px', fontWeight: 600 }}>
                     {skill.name}
                   </div>
                   <div
                     style={{
-                      color: '#aaa',
+                      color: 'var(--color-text-secondary)',
                       fontSize: '12px',
                       marginTop: '2px',
                       overflow: 'hidden',
@@ -195,7 +199,7 @@ export default function ConfigSkills(): React.ReactElement {
 
                 {/* Expand indicator */}
                 {skill.needsApiKey && (
-                  <span style={{ color: '#aaa', fontSize: '12px' }}>
+                  <span style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>
                     {expandedSkill === skill.name ? '▲' : '▼'}
                   </span>
                 )}
@@ -210,7 +214,7 @@ export default function ConfigSkills(): React.ReactElement {
                     width: '44px',
                     height: '22px',
                     borderRadius: '11px',
-                    backgroundColor: skill.enabled ? '#4CAF50' : '#2a2a4a',
+                    backgroundColor: skill.enabled ? 'var(--color-success)' : 'var(--color-border-subtle)',
                     cursor: 'pointer',
                     position: 'relative',
                     transition: 'background-color 0.2s',
@@ -222,7 +226,7 @@ export default function ConfigSkills(): React.ReactElement {
                       width: '18px',
                       height: '18px',
                       borderRadius: '50%',
-                      backgroundColor: '#fff',
+                      backgroundColor: 'var(--color-text-on-accent)',
                       position: 'absolute',
                       top: '2px',
                       left: skill.enabled ? '24px' : '2px',
@@ -237,29 +241,29 @@ export default function ConfigSkills(): React.ReactElement {
                 <div
                   style={{
                     padding: '0 20px 16px',
-                    borderTop: '1px solid #2a2a4a',
+                    borderTop: '1px solid var(--color-border-subtle)',
                     paddingTop: '16px',
                   }}
                 >
                   <label
                     style={{
-                      color: '#aaa',
+                      color: 'var(--color-text-secondary)',
                       fontSize: '12px',
                       marginBottom: '4px',
                       display: 'block',
                     }}
                   >
-                    API Key
+                    {t('common.apiKey')}
                   </label>
                   <input
                     type="password"
                     value={skill.apiKey ?? ''}
                     onChange={(e) => handleApiKeyChange(skill.name, e.target.value)}
-                    placeholder="Enter API key for this skill"
+                    placeholder={t('config.skills.apiKeyPlaceholder')}
                     style={{
-                      backgroundColor: '#0f0f23',
-                      border: '1px solid #2a2a4a',
-                      color: '#e0e0e0',
+                      backgroundColor: 'var(--color-bg-canvas)',
+                      border: '1px solid var(--color-border-subtle)',
+                      color: 'var(--color-text-primary)',
                       padding: '8px 12px',
                       borderRadius: '4px',
                       width: '100%',

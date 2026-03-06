@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom'
 import { useChannels } from '../hooks/useChannels.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 const cardStyle: React.CSSProperties = {
-  backgroundColor: '#1a1a2e',
-  border: '1px solid #2a2a4a',
+  backgroundColor: 'var(--color-bg-elevated)',
+  border: '1px solid var(--color-border-subtle)',
   borderRadius: '8px',
   padding: '16px 20px',
 }
 
 const titleStyle: React.CSSProperties = {
-  color: '#fff',
+  color: 'var(--color-text-primary)',
   fontSize: '16px',
   fontWeight: 'bold',
   margin: '0 0 12px 0',
@@ -20,7 +21,7 @@ const rowStyle: React.CSSProperties = {
   alignItems: 'center',
   justifyContent: 'space-between',
   padding: '8px 0',
-  borderBottom: '1px solid #2a2a4a',
+  borderBottom: '1px solid var(--color-border-subtle)',
 }
 
 const platformEmojis: Record<string, string> = {
@@ -46,31 +47,34 @@ function getRelativeTime(timestamp: number): string {
 }
 
 export function ChannelStatusCard(): React.ReactElement {
+  const { t } = useUiPreferences()
   const { channels, loading } = useChannels()
 
   if (loading) {
     return (
       <div style={cardStyle}>
-        <h3 style={titleStyle}>Channels</h3>
-        <p style={{ color: '#aaa', margin: 0, fontSize: '14px' }}>Loading...</p>
+        <h3 style={titleStyle}>{t('channel.title')}</h3>
+        <p style={{ color: 'var(--color-text-secondary)', margin: 0, fontSize: '14px' }}>
+          {t('channel.loading')}
+        </p>
       </div>
     )
   }
 
   return (
     <div style={cardStyle}>
-      <h3 style={titleStyle}>Channels</h3>
+      <h3 style={titleStyle}>{t('channel.title')}</h3>
 
       {channels.length === 0 ? (
         <div>
-          <p style={{ color: '#aaa', margin: '0 0 8px 0', fontSize: '14px' }}>
-            No channels connected
+          <p style={{ color: 'var(--color-text-secondary)', margin: '0 0 8px 0', fontSize: '14px' }}>
+            {t('channel.none')}
           </p>
           <Link
             to="/config/channels"
-            style={{ color: '#4A90D9', fontSize: '14px', textDecoration: 'none' }}
+            style={{ color: 'var(--color-accent)', fontSize: '14px', textDecoration: 'none' }}
           >
-            Set up channels
+            {t('channel.setup')}
           </Link>
         </div>
       ) : (
@@ -81,7 +85,7 @@ export function ChannelStatusCard(): React.ReactElement {
                 <span style={{ fontSize: '16px' }}>
                   {platformEmojis[channel.platform] ?? '\uD83D\uDD0C'}
                 </span>
-                <span style={{ color: '#e0e0e0', fontSize: '14px' }}>
+                <span style={{ color: 'var(--color-text-primary)', fontSize: '14px' }}>
                   {channel.name ?? channel.platform}
                 </span>
               </div>
@@ -92,20 +96,20 @@ export function ChannelStatusCard(): React.ReactElement {
                       width: '10px',
                       height: '10px',
                       borderRadius: '50%',
-                      backgroundColor: channel.connected ? '#4CAF50' : '#F44336',
+                      backgroundColor: channel.connected ? 'var(--color-success)' : 'var(--color-danger)',
                     }}
                   />
                   <span
                     style={{
-                      color: channel.connected ? '#4CAF50' : '#F44336',
+                      color: channel.connected ? 'var(--color-success)' : 'var(--color-danger)',
                       fontSize: '12px',
                     }}
                   >
-                    {channel.connected ? 'Connected' : 'Disconnected'}
+                    {channel.connected ? t('channel.connected') : t('channel.disconnected')}
                   </span>
                 </div>
                 {channel.lastSeen != null && (
-                  <span style={{ color: '#aaa', fontSize: '12px' }}>
+                  <span style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>
                     {getRelativeTime(channel.lastSeen)}
                   </span>
                 )}
@@ -115,9 +119,9 @@ export function ChannelStatusCard(): React.ReactElement {
           <div style={{ marginTop: '12px' }}>
             <Link
               to="/config/channels"
-              style={{ color: '#4A90D9', fontSize: '14px', textDecoration: 'none' }}
+              style={{ color: 'var(--color-accent)', fontSize: '14px', textDecoration: 'none' }}
             >
-              Manage Channels
+              {t('channel.manage')}
             </Link>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import type { IpcEvent } from '../../shared/ipc-protocol.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 interface DashboardEvent {
   id: number
@@ -12,14 +13,14 @@ interface DashboardEvent {
 }
 
 const cardStyle: React.CSSProperties = {
-  backgroundColor: '#1a1a2e',
-  border: '1px solid #2a2a4a',
+  backgroundColor: 'var(--color-bg-elevated)',
+  border: '1px solid var(--color-border-subtle)',
   borderRadius: '8px',
   padding: '16px 20px',
 }
 
 const titleStyle: React.CSSProperties = {
-  color: '#fff',
+  color: 'var(--color-text-primary)',
   fontSize: '16px',
   fontWeight: 'bold',
   margin: '0 0 12px 0',
@@ -38,18 +39,18 @@ const eventRowStyle: React.CSSProperties = {
   alignItems: 'center',
   gap: '10px',
   padding: '8px 0',
-  borderBottom: '1px solid #2a2a4a',
+  borderBottom: '1px solid var(--color-border-subtle)',
 }
 
 const timestampStyle: React.CSSProperties = {
-  color: '#aaa',
+  color: 'var(--color-text-secondary)',
   fontSize: '12px',
   fontFamily: 'monospace',
   flexShrink: 0,
 }
 
 const descriptionStyle: React.CSSProperties = {
-  color: '#e0e0e0',
+  color: 'var(--color-text-primary)',
   fontSize: '13px',
   flex: 1,
   overflow: 'hidden',
@@ -65,7 +66,7 @@ function makeBadgeStyle(color: string): React.CSSProperties {
     borderRadius: '10px',
     fontSize: '11px',
     fontWeight: 'bold',
-    color: '#fff',
+    color: 'var(--color-text-primary)',
     backgroundColor: color,
     flexShrink: 0,
   }
@@ -91,7 +92,7 @@ function mapEvent(event: IpcEvent): DashboardEvent | null {
         timestamp,
         type: event.event,
         badge: 'Status',
-        badgeColor: '#4A90D9',
+        badgeColor: 'var(--color-accent)',
         description: `Gateway status changed to ${event.status}`,
       }
     case 'gateway:crash':
@@ -100,7 +101,7 @@ function mapEvent(event: IpcEvent): DashboardEvent | null {
         timestamp,
         type: event.event,
         badge: 'Crash',
-        badgeColor: '#F44336',
+        badgeColor: 'var(--color-danger)',
         description: `Gateway crashed with exit code ${event.exitCode}`,
       }
     case 'repair:started':
@@ -109,7 +110,7 @@ function mapEvent(event: IpcEvent): DashboardEvent | null {
         timestamp,
         type: event.event,
         badge: 'Repair',
-        badgeColor: '#4A90D9',
+        badgeColor: 'var(--color-accent)',
         description: 'AI repair started',
       }
     case 'repair:result':
@@ -118,7 +119,7 @@ function mapEvent(event: IpcEvent): DashboardEvent | null {
         timestamp,
         type: event.event,
         badge: 'Repair',
-        badgeColor: event.result.success ? '#4CAF50' : '#F44336',
+        badgeColor: event.result.success ? 'var(--color-success)' : 'var(--color-danger)',
         description: event.result.success
           ? 'AI repair completed successfully'
           : `AI repair failed: ${event.result.error ?? 'unknown error'}`,
@@ -129,7 +130,7 @@ function mapEvent(event: IpcEvent): DashboardEvent | null {
         timestamp,
         type: event.event,
         badge: 'Channel',
-        badgeColor: '#9C27B0',
+        badgeColor: 'var(--color-accent)',
         description: `Channel status updated (${event.channels.length} channel${event.channels.length === 1 ? '' : 's'})`,
       }
     default:
@@ -138,6 +139,7 @@ function mapEvent(event: IpcEvent): DashboardEvent | null {
 }
 
 export function RecentEvents(): React.ReactElement {
+  const { t } = useUiPreferences()
   const [events, setEvents] = useState<DashboardEvent[]>([])
 
   useEffect(() => {
@@ -157,17 +159,19 @@ export function RecentEvents(): React.ReactElement {
   return (
     <div style={cardStyle}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={titleStyle}>Recent Events</h3>
+        <h3 style={titleStyle}>{t('events.title')}</h3>
         <Link
           to="/logs"
-          style={{ color: '#4A90D9', fontSize: '13px', textDecoration: 'none' }}
+          style={{ color: 'var(--color-accent)', fontSize: '13px', textDecoration: 'none' }}
         >
-          View All Logs
+          {t('events.viewAllLogs')}
         </Link>
       </div>
 
       {events.length === 0 ? (
-        <p style={{ color: '#aaa', margin: 0, fontSize: '14px' }}>No recent events</p>
+        <p style={{ color: 'var(--color-text-secondary)', margin: 0, fontSize: '14px' }}>
+          {t('events.none')}
+        </p>
       ) : (
         <ul style={listStyle}>
           {events.map((evt) => (

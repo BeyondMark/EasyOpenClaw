@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import { useConfig } from '../hooks/useConfig.js'
 import { RESTART_REQUIRED_FIELDS, HOT_RELOAD_FIELDS } from '../../shared/reload-fields.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 interface GatewayFormData {
   port: number
@@ -96,9 +97,9 @@ function parseGatewayData(data: unknown): GatewayFormData {
 }
 
 const inputStyle: React.CSSProperties = {
-  backgroundColor: '#0f0f23',
-  border: '1px solid #2a2a4a',
-  color: '#e0e0e0',
+  backgroundColor: 'var(--color-bg-canvas)',
+  border: '1px solid var(--color-border-subtle)',
+  color: 'var(--color-text-primary)',
   padding: '8px 12px',
   borderRadius: '4px',
   width: '100%',
@@ -107,16 +108,16 @@ const inputStyle: React.CSSProperties = {
 }
 
 const labelStyle: React.CSSProperties = {
-  color: '#aaa',
+  color: 'var(--color-text-secondary)',
   fontSize: '12px',
   marginBottom: '4px',
   display: 'block',
 }
 
 const sectionStyle: React.CSSProperties = {
-  backgroundColor: '#1a1a2e',
+  backgroundColor: 'var(--color-bg-elevated)',
   borderRadius: '8px',
-  border: '1px solid #2a2a4a',
+  border: '1px solid var(--color-border-subtle)',
   padding: '20px',
   marginBottom: '16px',
 }
@@ -127,14 +128,15 @@ interface GatewayFormProps {
 }
 
 function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElement {
+  const { t } = useUiPreferences()
   const [form, setForm] = useState<GatewayFormData>(() => parseGatewayData(initialData))
   const [originalForm] = useState<GatewayFormData>(() => parseGatewayData(initialData))
   const [banner, setBanner] = useState<SaveBanner>({ type: 'none' })
 
   const portError = useMemo(() => {
-    if (form.port < 1 || form.port > 65535) return 'Port must be between 1 and 65535'
+    if (form.port < 1 || form.port > 65535) return t('config.gateway.portRangeError')
     return null
-  }, [form.port])
+  }, [form.port, t])
 
   const handleSave = useCallback(async () => {
     if (portError) return
@@ -153,21 +155,21 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
     if (needsRestart) {
       setBanner({
         type: 'restart',
-        message: 'These changes require a Gateway restart to take effect',
+        message: t('config.gateway.message.restartRequired'),
       })
     } else if (isHotReload) {
-      setBanner({ type: 'hotReload', message: 'Changes applied without restart' })
+      setBanner({ type: 'hotReload', message: t('config.gateway.message.hotReloadApplied') })
     } else {
       setBanner({ type: 'none' })
     }
-  }, [form, originalForm, portError, onSave])
+  }, [form, originalForm, portError, onSave, t])
 
   return (
     <div style={{ maxWidth: '720px' }}>
       {/* Page Header */}
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ color: '#fff', margin: '0 0 4px', fontSize: '24px', fontWeight: 600 }}>
-          Gateway Configuration
+        <h1 style={{ color: 'var(--color-text-primary)', margin: '0 0 4px', fontSize: '24px', fontWeight: 600 }}>
+          {t('config.gateway.title')}
         </h1>
       </div>
 
@@ -176,11 +178,11 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
         <div
           style={{
             backgroundColor: 'rgba(255, 193, 7, 0.1)',
-            border: '1px solid #FFC107',
+            border: '1px solid var(--color-warning)',
             borderRadius: '6px',
             padding: '12px 16px',
             marginBottom: '16px',
-            color: '#FFC107',
+            color: 'var(--color-warning)',
             fontSize: '14px',
           }}
         >
@@ -191,11 +193,11 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
         <div
           style={{
             backgroundColor: 'rgba(76, 175, 80, 0.1)',
-            border: '1px solid #4CAF50',
+            border: '1px solid var(--color-success)',
             borderRadius: '6px',
             padding: '12px 16px',
             marginBottom: '16px',
-            color: '#4CAF50',
+            color: 'var(--color-success)',
             fontSize: '14px',
           }}
         >
@@ -205,12 +207,12 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
 
       {/* Network Section */}
       <div style={sectionStyle}>
-        <h3 style={{ color: '#fff', margin: '0 0 16px', fontSize: '16px', fontWeight: 600 }}>
-          Network
+        <h3 style={{ color: 'var(--color-text-primary)', margin: '0 0 16px', fontSize: '16px', fontWeight: 600 }}>
+          {t('config.gateway.section.network')}
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           <div>
-            <label style={labelStyle}>Port</label>
+            <label style={labelStyle}>{t('config.gateway.label.port')}</label>
             <input
               type="number"
               value={form.port}
@@ -219,17 +221,17 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
               max={65535}
               style={{
                 ...inputStyle,
-                borderColor: portError ? '#F44336' : '#2a2a4a',
+                borderColor: portError ? 'var(--color-danger)' : 'var(--color-border-subtle)',
               }}
             />
             {portError && (
-              <div style={{ color: '#F44336', fontSize: '11px', marginTop: '4px' }}>
+              <div style={{ color: 'var(--color-danger)', fontSize: '11px', marginTop: '4px' }}>
                 {portError}
               </div>
             )}
           </div>
           <div>
-            <label style={labelStyle}>Bind Address</label>
+            <label style={labelStyle}>{t('config.gateway.label.bindAddress')}</label>
             <input
               type="text"
               value={form.bind}
@@ -240,26 +242,26 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
           </div>
         </div>
         <div style={{ marginTop: '16px' }}>
-          <label style={labelStyle}>Mode</label>
+          <label style={labelStyle}>{t('common.mode')}</label>
           <select
             value={form.mode}
             onChange={(e) => setForm({ ...form, mode: e.target.value })}
             style={{ ...inputStyle, cursor: 'pointer' }}
           >
-            <option value="standalone">Standalone</option>
-            <option value="cluster">Cluster</option>
-            <option value="development">Development</option>
+            <option value="standalone">{t('config.gateway.option.standalone')}</option>
+            <option value="cluster">{t('config.gateway.option.cluster')}</option>
+            <option value="development">{t('config.gateway.option.development')}</option>
           </select>
         </div>
       </div>
 
       {/* Authentication Section */}
       <div style={sectionStyle}>
-        <h3 style={{ color: '#fff', margin: '0 0 16px', fontSize: '16px', fontWeight: 600 }}>
-          Authentication
+        <h3 style={{ color: 'var(--color-text-primary)', margin: '0 0 16px', fontSize: '16px', fontWeight: 600 }}>
+          {t('config.gateway.section.auth')}
         </h3>
         <div>
-          <label style={labelStyle}>Auth Mode</label>
+          <label style={labelStyle}>{t('config.gateway.label.authMode')}</label>
           <select
             value={form.auth.mode}
             onChange={(e) =>
@@ -270,22 +272,22 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
             }
             style={{ ...inputStyle, cursor: 'pointer' }}
           >
-            <option value="none">None</option>
-            <option value="token">Token</option>
-            <option value="basic">Basic</option>
+            <option value="none">{t('common.none')}</option>
+            <option value="token">{t('common.token')}</option>
+            <option value="basic">{t('config.gateway.option.basic')}</option>
           </select>
         </div>
 
         {form.auth.mode === 'token' && (
           <div style={{ marginTop: '16px' }}>
-            <label style={labelStyle}>Token</label>
+            <label style={labelStyle}>{t('common.token')}</label>
             <input
               type="password"
               value={form.auth.token ?? ''}
               onChange={(e) =>
                 setForm({ ...form, auth: { ...form.auth, token: e.target.value } })
               }
-              placeholder="Enter token"
+              placeholder={t('config.gateway.placeholder.token')}
               style={inputStyle}
             />
           </div>
@@ -293,14 +295,14 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
 
         {form.auth.mode === 'basic' && (
           <div style={{ marginTop: '16px' }}>
-            <label style={labelStyle}>Password</label>
+            <label style={labelStyle}>{t('common.password')}</label>
             <input
               type="password"
               value={form.auth.password ?? ''}
               onChange={(e) =>
                 setForm({ ...form, auth: { ...form.auth, password: e.target.value } })
               }
-              placeholder="Enter password"
+              placeholder={t('config.gateway.placeholder.password')}
               style={inputStyle}
             />
           </div>
@@ -309,12 +311,12 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
 
       {/* Rate Limiting Section */}
       <div style={sectionStyle}>
-        <h3 style={{ color: '#fff', margin: '0 0 16px', fontSize: '16px', fontWeight: 600 }}>
-          Rate Limiting
+        <h3 style={{ color: 'var(--color-text-primary)', margin: '0 0 16px', fontSize: '16px', fontWeight: 600 }}>
+          {t('config.gateway.section.rateLimit')}
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           <div>
-            <label style={labelStyle}>Max Requests</label>
+            <label style={labelStyle}>{t('config.gateway.label.maxRequests')}</label>
             <input
               type="number"
               value={form.auth.rateLimit.maxRequests}
@@ -332,7 +334,7 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
             />
           </div>
           <div>
-            <label style={labelStyle}>Window (seconds)</label>
+            <label style={labelStyle}>{t('config.gateway.label.windowSeconds')}</label>
             <input
               type="number"
               value={form.auth.rateLimit.windowSeconds}
@@ -354,11 +356,13 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
 
       {/* Control UI Section */}
       <div style={sectionStyle}>
-        <h3 style={{ color: '#fff', margin: '0 0 16px', fontSize: '16px', fontWeight: 600 }}>
-          Control UI
+        <h3 style={{ color: 'var(--color-text-primary)', margin: '0 0 16px', fontSize: '16px', fontWeight: 600 }}>
+          {t('config.gateway.section.controlUi')}
         </h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-          <label style={{ color: '#aaa', fontSize: '12px' }}>Enabled</label>
+          <label style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>
+            {t('common.enabled')}
+          </label>
           <div
             onClick={() =>
               setForm({
@@ -370,7 +374,7 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
               width: '44px',
               height: '22px',
               borderRadius: '11px',
-              backgroundColor: form.controlUi.enabled ? '#4CAF50' : '#2a2a4a',
+              backgroundColor: form.controlUi.enabled ? 'var(--color-success)' : 'var(--color-border-subtle)',
               cursor: 'pointer',
               position: 'relative',
               transition: 'background-color 0.2s',
@@ -381,7 +385,7 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
                 width: '18px',
                 height: '18px',
                 borderRadius: '50%',
-                backgroundColor: '#fff',
+                backgroundColor: 'var(--color-text-on-accent)',
                 position: 'absolute',
                 top: '2px',
                 left: form.controlUi.enabled ? '24px' : '2px',
@@ -391,7 +395,7 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
           </div>
         </div>
         <div>
-          <label style={labelStyle}>Path</label>
+          <label style={labelStyle}>{t('common.path')}</label>
           <input
             type="text"
             value={form.controlUi.path}
@@ -414,13 +418,13 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
             padding: '8px 16px',
             borderRadius: '6px',
             border: 'none',
-            backgroundColor: portError ? '#2a2a4a' : '#4CAF50',
-            color: '#fff',
+            backgroundColor: portError ? 'var(--color-border-subtle)' : 'var(--color-success)',
+            color: 'var(--color-text-primary)',
             cursor: portError ? 'not-allowed' : 'pointer',
             fontSize: '14px',
           }}
         >
-          Save
+          {t('common.save')}
         </button>
       </div>
     </div>
@@ -428,6 +432,7 @@ function GatewayForm({ initialData, onSave }: GatewayFormProps): React.ReactElem
 }
 
 export default function ConfigGateway(): React.ReactElement {
+  const { t } = useUiPreferences()
   const { data, loading, error, update } = useConfig('gateway')
 
   const handleSave = useCallback(
@@ -439,15 +444,17 @@ export default function ConfigGateway(): React.ReactElement {
 
   if (loading) {
     return (
-      <div style={{ color: '#aaa', padding: '40px', textAlign: 'center' }}>
-        Loading configuration...
+      <div style={{ color: 'var(--color-text-secondary)', padding: '40px', textAlign: 'center' }}>
+        {t('common.loadingConfiguration')}
       </div>
     )
   }
 
   if (error) {
     return (
-      <div style={{ color: '#F44336', padding: '40px', textAlign: 'center' }}>Error: {error}</div>
+      <div style={{ color: 'var(--color-danger)', padding: '40px', textAlign: 'center' }}>
+        {t('common.errorPrefix')}: {error}
+      </div>
     )
   }
 

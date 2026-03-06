@@ -1,24 +1,23 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import type { IpcEvent } from '../../shared/ipc-protocol.js'
+import { useUiPreferences } from '../ui/preferences.js'
 
 type LogSource = 'gateway' | 'daemon' | 'repair'
 
-const SOURCES: { key: LogSource; label: string }[] = [
-  { key: 'gateway', label: 'Gateway' },
-  { key: 'daemon', label: 'Daemon' },
-  { key: 'repair', label: 'AI Repair' },
-]
+const SOURCES: LogSource[] = ['gateway', 'daemon', 'repair']
 
 const LINE_COUNTS = [100, 500, 1000, 5000] as const
 
 function getLineColor(line: string): string {
-  if (line.includes('ERROR')) return '#F44336'
-  if (line.includes('WARN')) return '#FFC107'
-  if (line.includes('DEBUG')) return '#888'
-  return '#e0e0e0'
+  if (line.includes('ERROR')) return 'var(--color-danger)'
+  if (line.includes('WARN')) return 'var(--color-warning)'
+  if (line.includes('DEBUG')) return 'var(--color-text-muted)'
+  return 'var(--color-text-primary)'
 }
 
 export default function Logs(): React.ReactElement {
+  const { t } = useUiPreferences()
+
   const [source, setSource] = useState<LogSource>('gateway')
   const [lines, setLines] = useState<string[]>([])
   const [lineCount, setLineCount] = useState<number>(100)
@@ -138,27 +137,32 @@ export default function Logs(): React.ReactElement {
   }, [])
 
   return (
-    <div style={{ color: '#fff' }}>
-      <h1 style={{ margin: '0 0 16px', fontSize: '24px', fontWeight: 'bold' }}>Logs</h1>
+    <div style={{ color: 'var(--color-text-primary)' }}>
+      <h1 style={{ margin: '0 0 16px', fontSize: '24px', fontWeight: 'bold' }}>
+        {t('page.logs.title')}
+      </h1>
 
       {/* Source tabs */}
       <div style={{ display: 'flex', gap: '0', marginBottom: '12px' }}>
-        {SOURCES.map((s) => (
+        {SOURCES.map((sourceKey) => (
           <button
-            key={s.key}
-            onClick={() => setSource(s.key)}
+            key={sourceKey}
+            onClick={() => setSource(sourceKey)}
             style={{
               padding: '8px 16px',
               background: 'transparent',
               border: 'none',
-              borderBottom: source === s.key ? '2px solid #4A90D9' : '2px solid transparent',
-              color: source === s.key ? '#fff' : '#aaa',
+              borderBottom: source === sourceKey ? '2px solid var(--color-accent)' : '2px solid transparent',
+              color:
+                source === sourceKey
+                  ? 'var(--color-text-primary)'
+                  : 'var(--color-text-secondary)',
               cursor: 'pointer',
               fontSize: '14px',
-              fontWeight: source === s.key ? 600 : 400,
+              fontWeight: source === sourceKey ? 600 : 400,
             }}
           >
-            {s.label}
+            {t(`logs.source.${sourceKey}` as const)}
           </button>
         ))}
       </div>
@@ -175,13 +179,13 @@ export default function Logs(): React.ReactElement {
       >
         <input
           type="text"
-          placeholder="Filter logs..."
+          placeholder={t('logs.filter.placeholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{
-            background: '#0f0f23',
-            border: '1px solid #2a2a4a',
-            color: '#e0e0e0',
+            background: 'var(--color-bg-canvas)',
+            border: '1px solid var(--color-border-subtle)',
+            color: 'var(--color-text-primary)',
             padding: '8px 12px',
             borderRadius: '4px',
             fontSize: '13px',
@@ -194,9 +198,9 @@ export default function Logs(): React.ReactElement {
           value={lineCount}
           onChange={(e) => setLineCount(Number(e.target.value))}
           style={{
-            background: '#0f0f23',
-            border: '1px solid #2a2a4a',
-            color: '#e0e0e0',
+            background: 'var(--color-bg-canvas)',
+            border: '1px solid var(--color-border-subtle)',
+            color: 'var(--color-text-primary)',
             padding: '8px 12px',
             borderRadius: '4px',
             fontSize: '13px',
@@ -206,44 +210,44 @@ export default function Logs(): React.ReactElement {
         >
           {LINE_COUNTS.map((count) => (
             <option key={count} value={count}>
-              {count} lines
+              {count} {t('logs.lineSuffix')}
             </option>
           ))}
         </select>
         <button
           onClick={fetchLogs}
           style={{
-            background: '#2a2a4a',
-            border: '1px solid #3a3a5a',
-            color: '#e0e0e0',
+            background: 'var(--color-border-subtle)',
+            border: '1px solid var(--color-border-strong)',
+            color: 'var(--color-text-primary)',
             padding: '8px 14px',
             borderRadius: '4px',
             cursor: 'pointer',
             fontSize: '13px',
           }}
         >
-          Refresh
+          {t('logs.refresh')}
         </button>
         <button
           onClick={clearDisplay}
           style={{
-            background: '#2a2a4a',
-            border: '1px solid #3a3a5a',
-            color: '#e0e0e0',
+            background: 'var(--color-border-subtle)',
+            border: '1px solid var(--color-border-strong)',
+            color: 'var(--color-text-primary)',
             padding: '8px 14px',
             borderRadius: '4px',
             cursor: 'pointer',
             fontSize: '13px',
           }}
         >
-          Clear
+          {t('logs.clear')}
         </button>
         <button
           onClick={() => setLive((prev) => !prev)}
           style={{
-            background: live ? '#1a3a1a' : '#2a2a4a',
-            border: live ? '1px solid #4CAF50' : '1px solid #3a3a5a',
-            color: live ? '#4CAF50' : '#e0e0e0',
+            background: live ? '#1a3a1a' : 'var(--color-border-subtle)',
+            border: live ? '1px solid var(--color-success)' : '1px solid var(--color-border-strong)',
+            color: live ? 'var(--color-success)' : 'var(--color-text-primary)',
             padding: '8px 14px',
             borderRadius: '4px',
             cursor: 'pointer',
@@ -258,13 +262,13 @@ export default function Logs(): React.ReactElement {
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              backgroundColor: live ? '#4CAF50' : '#888',
+              backgroundColor: live ? 'var(--color-success)' : 'var(--color-text-muted)',
               display: 'inline-block',
               opacity: live ? (pulseOn ? 1 : 0.3) : 1,
               transition: 'opacity 0.4s ease',
             }}
           />
-          Live
+          {t('logs.live.on')}
         </button>
       </div>
 
@@ -274,7 +278,7 @@ export default function Logs(): React.ReactElement {
           ref={logContainerRef}
           onScroll={handleScroll}
           style={{
-            background: '#0a0a1a',
+            background: 'var(--color-bg-muted)',
             fontFamily: 'Consolas, Monaco, monospace',
             fontSize: '12px',
             lineHeight: '1.5',
@@ -282,11 +286,13 @@ export default function Logs(): React.ReactElement {
             padding: '12px',
             maxHeight: 'calc(100vh - 260px)',
             borderRadius: '4px',
-            border: '1px solid #2a2a4a',
+            border: '1px solid var(--color-border-subtle)',
           }}
         >
           {filteredLines.length === 0 ? (
-            <div style={{ color: '#888', fontStyle: 'italic' }}>No log entries to display.</div>
+            <div style={{ color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              {t('logs.empty')}
+            </div>
           ) : (
             filteredLines.map((line, index) => (
               <div key={index} style={{ color: getLineColor(line), whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
@@ -305,8 +311,8 @@ export default function Logs(): React.ReactElement {
               position: 'absolute',
               bottom: '16px',
               right: '16px',
-              background: '#4A90D9',
-              color: '#fff',
+              background: 'var(--color-accent)',
+              color: 'var(--color-text-primary)',
               border: 'none',
               borderRadius: '20px',
               padding: '6px 14px',
@@ -315,7 +321,7 @@ export default function Logs(): React.ReactElement {
               boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
             }}
           >
-            Scroll to bottom
+            {t('logs.scrollBottom')}
           </button>
         )}
       </div>
