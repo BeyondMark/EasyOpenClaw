@@ -48,7 +48,7 @@ export default function StepInstall({
     setErrorMessage(null)
 
     try {
-      const res = await window.easyclaw.install.run()
+      const res = await window.easyclaw.lifecycle.install()
       if (res.ok) {
         setState('success')
         setLogs((prev) => [...prev, '', 'Installation completed successfully.'])
@@ -60,10 +60,11 @@ export default function StepInstall({
         setLogs((prev) => [...prev, '', `Error: ${msg}`])
         onReady(false)
       }
-    } catch {
+    } catch (err) {
       setState('failed')
-      setErrorMessage('Installation process failed unexpectedly')
-      setLogs((prev) => [...prev, '', 'Error: Installation process failed unexpectedly'])
+      const msg = err instanceof Error ? err.message : 'Installation process failed unexpectedly'
+      setErrorMessage(msg)
+      setLogs((prev) => [...prev, '', `Error: ${msg}`])
       onReady(false)
     }
   }, [onReady])

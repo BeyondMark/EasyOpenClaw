@@ -166,6 +166,22 @@ export class GatewayStateMachine extends EventEmitter {
   }
 
   /**
+   * Set the process ID of the running gateway.
+   * Pass `undefined` to clear.
+   */
+  setPid(pid: number | undefined): void {
+    this._pid = pid
+  }
+
+  /**
+   * Set the port the gateway is listening on.
+   * Pass `undefined` to clear.
+   */
+  setPort(port: number | undefined): void {
+    this._port = port
+  }
+
+  /**
    * Return a snapshot of the current state machine detail,
    * suitable for IPC status reporting.
    */

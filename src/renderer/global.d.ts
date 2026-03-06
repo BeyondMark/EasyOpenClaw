@@ -1,4 +1,5 @@
 import type { IpcResponse, IpcEvent } from '../shared/ipc-protocol.js'
+import type { UninstallScope } from '../daemon/lifecycle/types.js'
 
 type EventCallback = (event: IpcEvent) => void
 
@@ -17,12 +18,20 @@ interface EasyClawAPI {
     reload(): Promise<IpcResponse>
     validate(config: object): Promise<IpcResponse>
   }
-  install: {
-    check(): Promise<IpcResponse>
-    run(): Promise<IpcResponse>
+  lifecycle: {
+    status(): Promise<IpcResponse>
+    install(): Promise<IpcResponse>
+    uninstall(scope: UninstallScope): Promise<IpcResponse>
+    start(): Promise<IpcResponse>
+    stop(): Promise<IpcResponse>
+    restart(): Promise<IpcResponse>
+    upgrade(): Promise<IpcResponse>
+    checkUpdate(): Promise<IpcResponse>
   }
   channels: {
     status(): Promise<IpcResponse>
+    connect(platform: string, config: Record<string, string>): Promise<IpcResponse>
+    disconnect(platform: string): Promise<IpcResponse>
   }
   doctor: {
     run(): Promise<IpcResponse>

@@ -7,7 +7,7 @@ export function useGatewayStatus() {
   const [detail, setDetail] = useState<GatewayStatusDetail | null>(null)
 
   useEffect(() => {
-    window.easyclaw?.gateway
+    void window.easyclaw?.gateway
       .status()
       .then((res) => {
         if (res.ok) {

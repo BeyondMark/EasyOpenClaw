@@ -1,5 +1,6 @@
 import { Tray, Menu, nativeImage, app, BrowserWindow } from 'electron'
 import type { GatewayStatus } from '../shared/types.js'
+import { getAutostart, setAutostart } from './autostart.js'
 
 /** Human-readable labels for each Gateway status, shown in tray tooltip and context menu */
 const STATE_LABELS: Record<GatewayStatus, string> = {
@@ -168,9 +169,9 @@ export class TrayManager {
       {
         label: 'Start at Login',
         type: 'checkbox' as const,
-        checked: app.getLoginItemSettings().openAtLogin,
+        checked: getAutostart().enabled,
         click: (menuItem: Electron.MenuItem) => {
-          app.setLoginItemSettings({ openAtLogin: menuItem.checked })
+          setAutostart(menuItem.checked)
         },
       },
       { type: 'separator' },

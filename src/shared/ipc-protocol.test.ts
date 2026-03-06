@@ -38,20 +38,34 @@ describe('IPC protocol', () => {
     expect(validateReq.type).toBe('config:validate')
   })
 
-  it('IpcRequest covers install, channels, doctor, logs', () => {
-    const installCheck: IpcRequest = { type: 'install:check' }
-    const installRun: IpcRequest = { type: 'install:run' }
+  it('IpcRequest covers channels, doctor, logs', () => {
     const channels: IpcRequest = { type: 'channels:status' }
     const doctor: IpcRequest = { type: 'doctor:run' }
     const logs: IpcRequest = { type: 'logs:recent', source: 'gateway', lines: 100 }
 
-    expect(installCheck.type).toBe('install:check')
-    expect(installRun.type).toBe('install:run')
     expect(channels.type).toBe('channels:status')
     expect(doctor.type).toBe('doctor:run')
     expect(logs.type).toBe('logs:recent')
     expect(logs.source).toBe('gateway')
     expect(logs.lines).toBe(100)
+  })
+
+  it('IpcRequest covers channels:connect and channels:disconnect', () => {
+    const connectReq: IpcRequest = {
+      type: 'channels:connect',
+      platform: 'telegram',
+      config: { token: 'abc123' },
+    }
+    const disconnectReq: IpcRequest = {
+      type: 'channels:disconnect',
+      platform: 'whatsapp',
+    }
+
+    expect(connectReq.type).toBe('channels:connect')
+    expect(connectReq.platform).toBe('telegram')
+    expect(connectReq.config).toEqual({ token: 'abc123' })
+    expect(disconnectReq.type).toBe('channels:disconnect')
+    expect(disconnectReq.platform).toBe('whatsapp')
   })
 
   it('IpcResponse represents success', () => {

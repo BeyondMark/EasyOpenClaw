@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ChannelStatus } from '../../shared/types.js'
 import { useChannels } from '../hooks/useChannels.js'
+import { useIpc } from '../hooks/useIpc.js'
 import { ChannelConnectFlow } from '../components/ChannelConnectFlow.js'
 import { useUiPreferences } from '../ui/preferences.js'
 
@@ -38,6 +39,7 @@ function platformDisplayName(platform: string): string {
 export default function ConfigChannels(): React.ReactElement {
   const { t } = useUiPreferences()
   const { channels, loading } = useChannels()
+  const { channels: channelsApi } = useIpc()
   const [expandedPlatform, setExpandedPlatform] = useState<string | null>(null)
 
   const connectedChannels = channels.filter((ch: ChannelStatus) => ch.connected)
@@ -46,12 +48,21 @@ export default function ConfigChannels(): React.ReactElement {
     setExpandedPlatform((prev) => (prev === platform ? null : platform))
   }
 
-  const handleConnect = (_config: Record<string, string>) => {
-    // IPC call will be wired in a future phase
+  const handleConnect = async (config: Record<string, string>) => {
+    if (!channelsApi || !expandedPlatform) return
+    const result = await channelsApi.connect(expandedPlatform, config)
+    if (!result.ok) {
+      console.error('Channel connect failed:', result.error)
+    }
+    setExpandedPlatform(null)
   }
 
-  const handleDisconnect = () => {
-    // IPC call will be wired in a future phase
+  const handleDisconnect = async (platform: string) => {
+    if (!channelsApi) return
+    const result = await channelsApi.disconnect(platform)
+    if (!result.ok) {
+      console.error('Channel disconnect failed:', result.error)
+    }
   }
 
   if (loading) {
@@ -128,7 +139,7 @@ export default function ConfigChannels(): React.ReactElement {
                     fontSize: '13px',
                     cursor: 'pointer',
                   }}
-                  onClick={handleDisconnect}
+                  onClick={() => handleDisconnect(ch.platform)}
                 >
                   {t('common.disconnect')}
                 </button>
@@ -202,7 +213,7 @@ export default function ConfigChannels(): React.ReactElement {
                       (ch: ChannelStatus) => ch.platform === card.platform && ch.connected,
                     )}
                     onConnect={handleConnect}
-                    onDisconnect={handleDisconnect}
+                    onDisconnect={() => handleDisconnect(card.platform)}
                   />
                 </div>
               )}

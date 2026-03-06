@@ -27,7 +27,7 @@ export default function StepComplete({ completedSteps }: StepCompleteProps): Rea
       await window.easyclaw.config.set('settings.tray.minimizeToTray', minimizeToTray, 0)
 
       // Start gateway
-      await window.easyclaw.gateway.start()
+      await window.easyclaw.lifecycle.start()
 
       // Navigate to dashboard
       navigate('/')

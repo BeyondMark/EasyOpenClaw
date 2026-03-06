@@ -5,6 +5,7 @@ import type {
   ChannelStatus,
   Operation,
 } from './types.js'
+import type { UninstallScope, LifecycleOperation } from '../daemon/lifecycle/types.js'
 
 // Electron -> Daemon requests
 export type IpcRequest =
@@ -17,11 +18,19 @@ export type IpcRequest =
   | { type: 'config:set'; path: string; value: unknown; expectedVersion: number }
   | { type: 'config:reload' }
   | { type: 'config:validate'; config: object }
-  | { type: 'install:check' }
-  | { type: 'install:run' }
   | { type: 'channels:status' }
+  | { type: 'channels:connect'; platform: string; config: Record<string, string> }
+  | { type: 'channels:disconnect'; platform: string }
   | { type: 'doctor:run' }
   | { type: 'logs:recent'; source: 'gateway' | 'daemon' | 'repair'; lines?: number }
+  | { type: 'lifecycle:status' }
+  | { type: 'lifecycle:install' }
+  | { type: 'lifecycle:uninstall'; scope: UninstallScope }
+  | { type: 'lifecycle:start' }
+  | { type: 'lifecycle:stop' }
+  | { type: 'lifecycle:restart' }
+  | { type: 'lifecycle:upgrade' }
+  | { type: 'lifecycle:check-update' }
 
 // Daemon -> Electron responses
 export type IpcResponse =
@@ -38,3 +47,4 @@ export type IpcEvent =
   | { event: 'channels:status-changed'; channels: ChannelStatus[] }
   | { event: 'operation:progress'; op: Operation }
   | { event: 'system:disk-warning'; available: string }
+  | { event: 'lifecycle:progress'; operation: LifecycleOperation; stepId: string; stepName: string; stepIndex: number; totalSteps: number; status: 'running' | 'success' | 'skipped' | 'failed'; message?: string }

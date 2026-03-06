@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { IpcRequest, IpcResponse, IpcEvent } from '../shared/ipc-protocol.js'
+import type { UninstallScope } from '../daemon/lifecycle/types.js'
 
 type EventCallback = (event: IpcEvent) => void
 
@@ -47,16 +48,44 @@ contextBridge.exposeInMainWorld('easyclaw', {
       } satisfies IpcRequest),
   },
 
-  install: {
-    check: (): Promise<IpcResponse> =>
-      ipcRenderer.invoke('easyclaw:request', { type: 'install:check' } satisfies IpcRequest),
-    run: (): Promise<IpcResponse> =>
-      ipcRenderer.invoke('easyclaw:request', { type: 'install:run' } satisfies IpcRequest),
+  lifecycle: {
+    status: (): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', { type: 'lifecycle:status' } satisfies IpcRequest),
+    install: (): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', { type: 'lifecycle:install' } satisfies IpcRequest),
+    uninstall: (scope: UninstallScope): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', {
+        type: 'lifecycle:uninstall',
+        scope,
+      } satisfies IpcRequest),
+    start: (): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', { type: 'lifecycle:start' } satisfies IpcRequest),
+    stop: (): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', { type: 'lifecycle:stop' } satisfies IpcRequest),
+    restart: (): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', { type: 'lifecycle:restart' } satisfies IpcRequest),
+    upgrade: (): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', { type: 'lifecycle:upgrade' } satisfies IpcRequest),
+    checkUpdate: (): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', {
+        type: 'lifecycle:check-update',
+      } satisfies IpcRequest),
   },
 
   channels: {
     status: (): Promise<IpcResponse> =>
       ipcRenderer.invoke('easyclaw:request', { type: 'channels:status' } satisfies IpcRequest),
+    connect: (platform: string, config: Record<string, string>): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', {
+        type: 'channels:connect',
+        platform,
+        config,
+      } satisfies IpcRequest),
+    disconnect: (platform: string): Promise<IpcResponse> =>
+      ipcRenderer.invoke('easyclaw:request', {
+        type: 'channels:disconnect',
+        platform,
+      } satisfies IpcRequest),
   },
 
   doctor: {

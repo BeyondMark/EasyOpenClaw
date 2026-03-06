@@ -12,6 +12,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { path: '/', labelKey: 'nav.dashboard', icon: '\u{1F4CA}' },
+  { path: '/instance', labelKey: 'nav.instance', icon: '\u{1F4E6}' },
   { path: '/config/llm', labelKey: 'nav.aiModels', icon: '\u{1F916}', groupKey: 'group.openclaw' },
   { path: '/config/channels', labelKey: 'nav.channels', icon: '\u{1F4AC}', groupKey: 'group.openclaw' },
   { path: '/config/gateway', labelKey: 'nav.gateway', icon: '\u{1F310}', groupKey: 'group.openclaw' },

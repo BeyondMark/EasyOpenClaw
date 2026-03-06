@@ -85,12 +85,13 @@ export function UiPreferencesProvider({
       setLocale,
       t,
     }),
-    [theme, locale, t],
+    [theme, setTheme, toggleTheme, locale, setLocale, t],
   )
 
   return <UiPreferencesContext.Provider value={value}>{children}</UiPreferencesContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useUiPreferences(): UiPreferencesContextValue {
   const context = useContext(UiPreferencesContext)
   if (!context) {

@@ -262,6 +262,32 @@ describe('GatewayStateMachine', () => {
       const detail = sm.getDetail()
       expect(detail.status).toBe('running')
     })
+
+    it('includes pid after setPid()', () => {
+      sm.setPid(12345)
+      const detail = sm.getDetail()
+      expect(detail.pid).toBe(12345)
+    })
+
+    it('includes port after setPort()', () => {
+      sm.setPort(18789)
+      const detail = sm.getDetail()
+      expect(detail.port).toBe(18789)
+    })
+
+    it('clears pid when setPid(undefined) is called', () => {
+      sm.setPid(12345)
+      expect(sm.getDetail().pid).toBe(12345)
+      sm.setPid(undefined)
+      expect(sm.getDetail().pid).toBeUndefined()
+    })
+
+    it('clears port when setPort(undefined) is called', () => {
+      sm.setPort(18789)
+      expect(sm.getDetail().port).toBe(18789)
+      sm.setPort(undefined)
+      expect(sm.getDetail().port).toBeUndefined()
+    })
   })
 
   describe('unhealthy force_restart', () => {

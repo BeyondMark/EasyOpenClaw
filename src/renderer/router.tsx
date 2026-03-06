@@ -9,6 +9,7 @@ import ConfigSkills from './pages/ConfigSkills.js'
 import ConfigAdvanced from './pages/ConfigAdvanced.js'
 import Logs from './pages/Logs.js'
 import Settings from './pages/Settings.js'
+import InstanceManagement from './pages/InstanceManagement.js'
 
 export const router = createHashRouter([
   {
@@ -16,6 +17,7 @@ export const router = createHashRouter([
     element: <MainLayout />,
     children: [
       { index: true, element: <Dashboard /> },
+      { path: 'instance', element: <InstanceManagement /> },
       { path: 'setup', element: <Setup /> },
       { path: 'config/llm', element: <ConfigLlm /> },
       { path: 'config/channels', element: <ConfigChannels /> },

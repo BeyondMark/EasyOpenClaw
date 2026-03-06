@@ -61,13 +61,13 @@ export default function StepEnvCheck({
   useEffect(() => {
     let cancelled = false
 
-    window.easyclaw.install
-      .check()
-      .then((res) => {
+    window.easyclaw.lifecycle
+      .status()
+      .then((res: { ok: boolean; data?: unknown; error?: string }) => {
         if (cancelled) return
 
         if (!res.ok) {
-          setError('error' in res ? res.error : 'Environment check failed')
+          setError('error' in res && res.error ? res.error : 'Environment check failed')
           setCheckDone(true)
           return
         }

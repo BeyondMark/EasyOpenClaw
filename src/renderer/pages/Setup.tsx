@@ -21,9 +21,9 @@ export default function Setup(): React.ReactElement {
 
   // Resume from last completed step on mount
   useEffect(() => {
-    window.easyclaw?.install
-      .check()
-      .then((res) => {
+    window.easyclaw?.lifecycle
+      .status()
+      .then((res: { ok: boolean; data?: unknown }) => {
         if (res.ok) {
           const data = res.data as { progress?: { completedSteps?: number[] } }
           const completed = data.progress?.completedSteps
